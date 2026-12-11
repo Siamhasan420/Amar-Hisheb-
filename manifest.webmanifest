@@ -1,17 +1,15 @@
 {
-  "name": "Amar Hisheb - আমার হিসেব",
+  "name": "আমার হিসেব",
   "short_name": "আমার হিসেব",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1713",
-  "theme_color": "#102b22",
-  "description": "বাংলা ব্যবসা পরিচালনার অ্যাপ",
+  "background_color": "#091410",
+  "theme_color": "#0d221a",
   "icons": [
     {
       "src": "assets/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }
