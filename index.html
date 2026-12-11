@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#102b22">
+  <meta name="description" content="Amar Hisheb - ব্যবসা পরিচালনার অ্যাপ">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>আমার হিসেব</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">অ</div><div><strong>আমার হিসেব</strong><small>ব্যবসা পরিচালনা</small></div></div>
+    <div class="top-actions"><span id="syncState" class="pill">অফলাইন-প্রস্তুত</span><button class="icon-btn" id="backupBtn" title="ডেটা ব্যাকআপ">⇩</button></div>
+  </header>
+
+  <main>
+    <section class="view active" id="dashboardView">
+      <div class="welcome"><div><p class="eyebrow">ব্যবসার সারাংশ</p><h1>আজকের হিসেব</h1><p class="muted" id="todayLabel"></p></div><div class="leaf">৳</div></div>
+      <div class="stats">
+        <article class="stat"><span>আজকের বিক্রি</span><b id="todaySales">৳০</b></article>
+        <article class="stat"><span>আজকের আনুমানিক লাভ</span><b id="todayProfit">৳০</b></article>
+        <article class="stat"><span>বাকি পাওনা</span><b id="receivable">৳০</b></article>
+        <article class="stat"><span>অপেক্ষমাণ অর্ডার</span><b id="pendingOrders">০</b></article>
+      </div>
+      <div class="section-head"><h2>দ্রুত কাজ</h2></div>
+      <div class="quick-grid">
+        <button class="quick" data-go="productsView"><span>＋</span>পণ্য যোগ</button>
+        <button class="quick" data-go="salesView"><span>৳</span>বিক্রি</button>
+        <button class="quick" data-go="ordersView"><span>▤</span>অর্ডার</button>
+        <button class="quick" data-go="expensesView"><span>↘</span>খরচ যোগ</button>
+      </div>
+      <div class="panel"><div class="section-head"><h2>সাম্প্রতিক কার্যক্রম</h2></div><div id="recentList" class="empty">এখনো কোনো কার্যক্রম নেই।</div></div>
+      <p class="notice">প্রাথমিক সংস্করণ: তথ্য এই ডিভাইসেই সংরক্ষিত হয়। নিয়মিত JSON ব্যাকআপ রাখুন।</p>
+    </section>
+
+    <section class="view" id="productsView">
+      <div class="page-title"><div><p class="eyebrow">ইনভেন্টরি</p><h1>পণ্য ব্যবস্থাপনা</h1></div><button class="primary" id="addProductBtn">＋ পণ্য</button></div>
+      <div class="panel">
+        <div class="form-grid">
+          <label>পণ্যের নাম<input id="pName" placeholder="যেমন: বিস্কুট"></label>
+          <label>SKU / কোড<input id="pSku" placeholder="ঐচ্ছিক"></label>
+          <label>ক্রয়মূল্য (৳)<input id="pCost" type="number" min="0" inputmode="decimal"></label>
+          <label>বিক্রয়মূল্য (৳)<input id="pPrice" type="number" min="0" inputmode="decimal"></label>
+          <label>প্রারম্ভিক স্টক<input id="pStock" type="number" min="0" inputmode="numeric"></label>
+          <label>একক<input id="pUnit" placeholder="পিস / প্যাকেট / কেজি"></label>
+        </div>
+        <button class="primary full" id="saveProduct">পণ্য সংরক্ষণ</button>
+      </div>
+      <div class="section-head"><h2>পণ্যের তালিকা</h2><span id="productCount" class="muted"></span></div>
+      <div id="productList" class="stack"></div>
+    </section>
+
+    <section class="view" id="salesView">
+      <div class="page-title"><div><p class="eyebrow">POS</p><h1>পণ্য বিক্রি</h1></div></div>
+      <div class="panel">
+        <label>পণ্য নির্বাচন<select id="saleProduct"></select></label>
+        <div class="form-grid two">
+          <label>পরিমাণ<input id="saleQty" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label>বিক্রয়মূল্য (৳)<input id="salePrice" type="number" min="0" inputmode="decimal"></label>
+        </div>
+        <label>ক্রেতা / দোকান<select id="saleCustomer"></select></label>
+        <label>কত টাকা পেয়েছ (৳)<input id="salePaid" type="number" min="0" value="0" inputmode="decimal"></label>
+        <button class="primary full" id="saveSale">বিক্রি সংরক্ষণ</button>
+      </div>
+      <div class="panel"><h2>বিক্রির ইতিহাস</h2><div id="salesList" class="stack empty">এখনো বিক্রি নেই।</div></div>
+    </section>
+
+    <section class="view" id="customersView">
+      <div class="page-title"><div><p class="eyebrow">কাস্টমার ম্যানেজমেন্ট</p><h1>দোকানদার</h1></div></div>
+      <div class="panel">
+        <div class="form-grid two">
+          <label>দোকান / মালিকের নাম<input id="cName" placeholder="দোকানের নাম"></label>
+          <label>ফোন (ঐচ্ছিক)<input id="cPhone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+        </div>
+        <label>ঠিকানা<input id="cAddress" placeholder="এলাকা / বাজার"></label>
+        <button class="primary full" id="saveCustomer">দোকানদার যোগ করুন</button>
+      </div>
+      <div id="customerList" class="stack"></div>
+    </section>
+
+    <section class="view" id="ordersView">
+      <div class="page-title"><div><p class="eyebrow">দোকানে দোকানে অর্ডার</p><h1>অর্ডার ব্যবস্থাপনা</h1></div></div>
+      <div class="panel">
+        <label>দোকানদার<select id="orderCustomer"></select></label>
+        <div class="form-grid two">
+          <label>পণ্য<select id="orderProduct"></select></label>
+          <label>পরিমাণ<input id="orderQty" type="number" min="1" value="1" inputmode="numeric"></label>
+        </div>
+        <button class="secondary full" id="addOrderItem">＋ অর্ডারে পণ্য যোগ</button>
+        <div id="orderDraft" class="draft empty">এখনো পণ্য যোগ করা হয়নি।</div>
+        <label>নোট (ঐচ্ছিক)<textarea id="orderNote" rows="2" placeholder="ডেলিভারির সময় / বিশেষ নির্দেশনা"></textarea></label>
+        <button class="primary full" id="saveOrder">অর্ডার তৈরি করুন</button>
+      </div>
+      <div class="section-head"><h2>অর্ডারের তালিকা</h2></div>
+      <div id="orderList" class="stack"></div>
+    </section>
+
+    <section class="view" id="expensesView">
+      <div class="page-title"><div><p class="eyebrow">ব্যয় নিয়ন্ত্রণ</p><h1>খরচ যোগ</h1></div></div>
+      <div class="panel">
+        <label>খরচের ধরন<select id="expenseType">
+          <option>ব্যবসার খরচ</option><option>ব্যক্তিগত খরচ</option>
+        </select></label>
+        <label>ক্যাটাগরি<select id="expenseCategory">
+          <option>বিদ্যুৎ বিল</option><option>WiFi বিল</option><option>বাড়ির বাজার</option><option>ওষুধ</option><option>যাতায়াত</option><option>দোকান ভাড়া</option><option>কর্মচারীর বেতন</option><option>মেরামত</option><option>প্যাকেজিং</option><option>অন্যান্য</option>
+        </select></label>
+        <div class="form-grid two">
+          <label>পরিমাণ (৳)<input id="expenseAmount" type="number" min="0" inputmode="decimal"></label>
+          <label>তারিখ<input id="expenseDate" type="date"></label>
+        </div>
+        <label>বিবরণ<input id="expenseNote" placeholder="ঐচ্ছিক"></label>
+        <button class="primary full" id="saveExpense">খরচ সংরক্ষণ</button>
+      </div>
+      <div id="expenseList" class="stack"></div>
+    </section>
+
+    <section class="view" id="reportsView">
+      <div class="page-title"><div><p class="eyebrow">হিসাবের সারাংশ</p><h1>রিপোর্ট</h1></div></div>
+      <div class="stats">
+        <article class="stat"><span>মোট বিক্রি</span><b id="allSales">৳০</b></article>
+        <article class="stat"><span>পণ্যের আনুমানিক লাভ</span><b id="allGross">৳০</b></article>
+        <article class="stat"><span>ব্যবসার খরচ</span><b id="businessExpense">৳০</b></article>
+        <article class="stat"><span>আনুমানিক নিট লাভ</span><b id="netProfit">৳০</b></article>
+      </div>
+      <div class="panel"><h2>হিসাব বোঝার নিয়ম</h2><p class="muted">নিট লাভ = বিক্রি হওয়া পণ্যের বিক্রয়মূল্য − বিক্রি হওয়া পণ্যের ক্রয়মূল্য − ব্যবসার খরচ। ব্যক্তিগত খরচ আলাদা দেখানো হয়। এই প্রাথমিক সংস্করণে কর, পরিবহন-ভিত্তিক পণ্য খরচ ও অন্যান্য সমন্বয় এখনো স্বয়ংক্রিয় নয়।</p></div>
+      <div class="panel"><h2>ডেটা ব্যবস্থাপনা</h2><p class="muted">ব্যাকআপ ফাইল ডাউনলোড করুন। অন্য ডিভাইসে JSON ফাইল ইমপোর্ট করে তথ্য ফিরিয়ে আনা যাবে।</p><button class="secondary full" id="restoreBtn">ব্যাকআপ ইমপোর্ট</button><input type="file" id="restoreFile" accept="application/json" hidden></div>
+    </section>
+
+    <section class="view" id="settingsView">
+      <div class="page-title"><div><p class="eyebrow">অ্যাপ সেটিংস</p><h1>সেটিংস</h1></div></div>
+      <div class="panel">
+        <h2>ব্যবহারকারী ও নিরাপত্তা</h2>
+        <p class="muted">এই প্রোটোটাইপে এখনো Google Login, কর্মচারীর আলাদা লগইন ও অনলাইন ডেটা Sync যুক্ত হয়নি। বাস্তব ব্যবহারের আগে এগুলো যুক্ত ও পরীক্ষা করতে হবে।</p>
+        <div class="notice">এই ডিভাইসের ব্রাউজার ডেটা মুছে গেলে ব্যাকআপ ছাড়া তথ্য হারাতে পারে।</div>
+      </div>
+      <div class="panel"><h2>অর্ডার গ্রহণ নীতি</h2><p class="muted">Owner অথবা অনুমোদিত Employee দোকানদারের কাছ থেকে নিশ্চিত হয়ে প্রতিটি পণ্যের গৃহীত ও ফেরত পরিমাণ ঠিক করে Accept করতে পারবে।</p></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" data-view="dashboardView"><span>⌂</span><small>হোম</small></button>
+    <button class="nav-item" data-view="productsView"><span>▦</span><small>পণ্য</small></button>
+    <button class="nav-item" data-view="ordersView"><span>▤</span><small>অর্ডার</small></button>
+    <button class="nav-item" data-view="customersView"><span>♙</span><small>দোকানদার</small></button>
+    <button class="nav-item" data-view="reportsView"><span>▥</span><small>রিপোর্ট</small></button>
+    <button class="nav-item" data-view="settingsView"><span>⚙</span><small>আরও</small></button>
+  </nav>
+  <dialog id="acceptDialog">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">ডেলিভারি যাচাই</p><h2>পণ্য গ্রহণ নিশ্চিত</h2></div><button class="icon-btn" value="cancel">✕</button></div>
+      <p id="acceptShop" class="muted"></p>
+      <div id="acceptItems" class="stack"></div>
+      <label>গ্রহণের নোট<textarea id="acceptNote" rows="2" placeholder="ফেরতের কারণ বা মন্তব্য"></textarea></label>
+      <button type="button" class="primary full" id="confirmAccept">গ্রহণ নিশ্চিত করুন</button>
+    </form>
+  </dialog>
+  <dialog id="levelDialog">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-head"><h2>দোকানদারের রিপোর্ট</h2><button class="icon-btn" value="cancel">✕</button></div>
+      <label>রিপোর্টের ধরন<select id="reportType"><option>সময়মতো টাকা দেয়নি</option><option>পণ্য ফেরত / অভিযোগ</option><option>ভুল তথ্য দিয়েছে</option><option>ভালো পেমেন্ট ইতিহাস</option><option>অন্যান্য</option></select></label>
+      <label>বিস্তারিত<textarea id="reportDetails" rows="3" placeholder="ঘটনার তথ্য লিখুন"></textarea></label>
+      <label>অবস্থা<select id="reportStatus"><option>যাচাই বাকি</option><option>যাচাই করা হয়েছে</option><option>সমাধান হয়েছে</option></select></label>
+      <button type="button" class="primary full" id="saveReport">রিপোর্ট সংরক্ষণ</button>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
