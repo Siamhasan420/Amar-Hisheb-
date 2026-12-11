@@ -130,6 +130,17 @@
             </select>
           </label>
         </div>
+        <div id="newOrderCustomerWrap" class="panel" style="padding:11px;margin:8px 0;background:#0f2019">
+          <div class="form-grid two">
+            <label style="margin:4px 0">নতুন ক্রেতা / দোকানের নাম *<input id="orderNewCustomerName" placeholder="যেমন: মদিনা স্টোর"></label>
+            <label style="margin:4px 0">ফোন (ঐচ্ছিক)<input id="orderNewCustomerPhone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+          </div>
+          <label style="margin:6px 0">ঠিকানা (ঐচ্ছিক)<input id="orderNewCustomerAddress" placeholder="এলাকা / বাজার"></label>
+          <label class="check-row" style="margin:6px 0 0">
+            <input type="checkbox" id="saveOrderNewCustomer" checked>
+            <span>এই নতুন ক্রেতা / দোকানদারকে তালিকায় স্থায়ীভাবে সেভ রাখুন</span>
+          </label>
+        </div>
         <div class="form-grid two">
           <label>পণ্য<select id="orderProduct"></select></label>
           <label>পরিমাণ<input id="orderQty" type="number" min="1" value="1" inputmode="numeric"></label>

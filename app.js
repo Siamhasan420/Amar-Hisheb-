@@ -142,7 +142,7 @@ function render(){
   fillSelect('orderProduct',db.products,'পণ্য নির্বাচন করুন');
   fillSelect('cpProduct',db.products,'পণ্য নির্বাচন করুন');
   fillSelect('saleCustomer',db.customers,'সাধারণ / নতুন ক্রেতা (নাম লিখুন)');
-  fillSelect('orderCustomer',db.customers,'দোকানদার / ক্রেতা নির্বাচন করুন');
+  fillSelect('orderCustomer',db.customers,'＋ নতুন ক্রেতা / দোকানদার');
 
   document.getElementById('customerList').innerHTML=db.customers.length?db.customers.map(c=>customerCard(c)).join(''):'<div class="empty">এখনো দোকানদার বা ক্রেতা যোগ করা হয়নি।</div>';
 
@@ -377,12 +377,18 @@ document.getElementById('saveReport').onclick=()=>{
   log(c.name+' সম্পর্কে রিপোর্ট যোগ');levelDialog.close();save();toast('রিপোর্ট সংরক্ষিত');
 };
 
-document.getElementById('orderCustomer').onchange=()=>{
-  const c=db.customers.find(x=>x.id===orderCustomer.value);
-  if(c && c.customerType==='খুচরা') orderTier.value='খুচরা বিক্রি';
-  else if(c && c.customerType==='পাইকারি') orderTier.value='পাইকারি বিক্রি';
+function updateOrderCustomerVisibility(){
+  const hasSelected = Boolean(orderCustomer.value);
+  const wrap = document.getElementById('newOrderCustomerWrap');
+  if(wrap) wrap.style.display = hasSelected ? 'none' : 'block';
+  if(hasSelected){
+    const c=db.customers.find(x=>x.id===orderCustomer.value);
+    if(c && c.customerType==='খুচরা') orderTier.value='খুচরা বিক্রি';
+    else if(c && c.customerType==='পাইকারি') orderTier.value='পাইকারি বিক্রি';
+  }
   updateOrderPriceAutofill();
-};
+}
+document.getElementById('orderCustomer').onchange=updateOrderCustomerVisibility;
 document.getElementById('orderTier').onchange=updateOrderPriceAutofill;
 document.getElementById('orderProduct').onchange=updateOrderPriceAutofill;
 
@@ -401,12 +407,46 @@ function drawDraft(){
 window.removeDraft=i=>{draft.splice(i,1);drawDraft()};
 
 document.getElementById('saveOrder').onclick=()=>{
+  if(!draft.length) return toast('অর্ডারে অন্তত একটি পণ্য যোগ করুন');
   let c=db.customers.find(x=>x.id===orderCustomer.value);
-  if(!c||!draft.length)return toast('দোকানদার ও পণ্য নির্বাচন করুন');
+  let customerId=c?.id||null;
+  let customerName=c?.name||'';
+
+  if(!c){
+    const newName=orderNewCustomerName.value.trim();
+    if(!newName) return toast('নতুন ক্রেতা বা দোকানের নাম লিখুন');
+    customerName=newName;
+    if(document.getElementById('saveOrderNewCustomer').checked){
+      const newCust={
+        id:id(),
+        name:newName,
+        phone:orderNewCustomerPhone.value.trim(),
+        customerType:orderTier.value==='খুচরা বিক্রি'?'খুচরা':'পাইকারি',
+        address:orderNewCustomerAddress.value.trim(),
+        reports:[],
+        orders:[],
+        level:'নতুন',
+        created:dateNow()
+      };
+      db.customers.push(newCust);
+      customerId=newCust.id;
+      log('নতুন ক্রেতা/দোকানদার যোগ: '+newName);
+    }
+  }
+
   let items=draft.map(x=>({...x}));
   let total=items.reduce((a,x)=>a+x.qty*x.price,0);
-  db.orders.push({id:id(),customerId:c.id,customerName:c.name,saleTier:orderTier.value,items,total,note:orderNote.value.trim(),status:'অপেক্ষমাণ',created:dateNow(),accepted:[]});
-  log(c.name+' এর অর্ডার তৈরি');draft=[];orderNote.value='';save();toast('অর্ডার তৈরি হয়েছে');
+  db.orders.push({id:id(),customerId,customerName,saleTier:orderTier.value,items,total,note:orderNote.value.trim(),status:'অপেক্ষমাণ',created:dateNow(),accepted:[]});
+  log(customerName+' এর অর্ডার তৈরি');
+  draft=[];
+  orderNote.value='';
+  orderNewCustomerName.value='';
+  orderNewCustomerPhone.value='';
+  orderNewCustomerAddress.value='';
+  save();
+  if(customerId) orderCustomer.value=customerId;
+  updateOrderCustomerVisibility();
+  toast('অর্ডার তৈরি হয়েছে');
 };
 
 function orderCard(o){
@@ -491,3 +531,4 @@ if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.ser
 render();
 updateSaleModeUI();
 updateCustomerVisibility();
+updateOrderCustomerVisibility();
