@@ -3,59 +3,145 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#102b22">
-  <meta name="description" content="Amar Hisheb - ব্যবসা পরিচালনার অ্যাপ">
+  <meta name="theme-color" content="#0d221a">
+  <meta name="description" content="Amar Hisheb - ব্যবসা ও হিসাব ব্যবস্থাপনা">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <title>আমার হিসেব</title>
 </head>
 <body>
+  <div id="pinLockScreen" class="lock-overlay" style="display:none">
+    <div class="lock-card">
+      <div class="brand-mark lg">অ</div>
+      <h2 id="pinTitle">সিকিউরিটি পিন দিন</h2>
+      <p id="pinSubtitle" class="muted">অ্যাপে প্রবেশ করতে ৪ সংখ্যার গোপন পিন লিখুন</p>
+      <div id="pinDots" class="pin-dots">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div id="pinError" class="pin-error"></div>
+      <div class="pin-pad" id="pinPad">
+        <button type="button" class="pin-key" data-pin="1">১</button>
+        <button type="button" class="pin-key" data-pin="2">২</button>
+        <button type="button" class="pin-key" data-pin="3">৩</button>
+        <button type="button" class="pin-key" data-pin="4">৪</button>
+        <button type="button" class="pin-key" data-pin="5">৫</button>
+        <button type="button" class="pin-key" data-pin="6">৬</button>
+        <button type="button" class="pin-key" data-pin="7">৭</button>
+        <button type="button" class="pin-key" data-pin="8">৮</button>
+        <button type="button" class="pin-key" data-pin="9">৯</button>
+        <button type="button" class="pin-key subtle" id="pinClearBtn">মুছুন</button>
+        <button type="button" class="pin-key" data-pin="0">০</button>
+        <button type="button" class="pin-key subtle" id="pinBackBtn">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="authScreen" class="auth-overlay" style="display:none">
+    <div class="auth-card">
+      <div class="brand-mark lg">অ</div>
+      <p class="eyebrow">আমার হিসেব অ্যাকাউন্ট</p>
+      <h1 id="authHeading">অ্যাকাউন্টে লগইন করুন</h1>
+      <p class="muted">আপনার ব্যবসা, অর্ডার, বাকি ও ব্যাকআপ সেটিংস অ্যাকাউন্টের সাথে যুক্ত থাকবে।</p>
+      <div class="tab-switch">
+        <button type="button" class="tab-btn active" id="tabLogin">লগইন</button>
+        <button type="button" class="tab-btn" id="tabRegister">নতুন অ্যাকাউন্ট</button>
+      </div>
+      <div id="loginForm">
+        <label>ইমেইল বা ফোন<input id="loginId" placeholder="owner@example.com বা 017..."></label>
+        <label>পাসওয়ার্ড<input id="loginPass" type="password" placeholder="আপনার পাসওয়ার্ড"></label>
+        <button type="button" class="primary full" id="doLoginBtn">লগইন করুন</button>
+      </div>
+      <div id="registerForm" style="display:none">
+        <label>নাম বা প্রতিষ্ঠানের নাম *<input id="regName" placeholder="যেমন: রিদান ট্রেডস্"></label>
+        <label>জিমেইল / ইমেইল *<input id="regEmail" type="email" placeholder="name@gmail.com"></label>
+        <label>মোবাইল নম্বর (ঐচ্ছিক)<input id="regPhone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+        <label>পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *<input id="regPass" type="password" placeholder="পাসওয়ার্ড দিন"></label>
+        <button type="button" class="primary full" id="doRegisterBtn">অ্যাকাউন্ট তৈরি ও লগইন</button>
+      </div>
+    </div>
+  </div>
+
   <header class="topbar">
-    <div class="brand"><div class="brand-mark">অ</div><div><strong>আমার হিসেব</strong><small>ব্যবসা পরিচালনা</small></div></div>
-    <div class="top-actions"><span id="syncState" class="pill">অফলাইন-প্রস্তুত</span><button class="icon-btn" id="backupBtn" title="ডেটা ব্যাকআপ">⇩</button></div>
+    <div class="brand">
+      <div class="brand-mark">অ</div>
+      <div>
+        <strong>আমার হিসেব</strong>
+        <small id="accountBadge">ব্যবসা পরিচালনা</small>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="netState" class="pill">স্ট্যাটাস</span>
+      <button class="icon-btn" id="lockNowBtn" title="পিন লক">🔒</button>
+      <button class="icon-btn" id="backupBtn" title="ডেটা ব্যাকআপ">⇩</button>
+    </div>
   </header>
 
   <main>
     <section class="view active" id="dashboardView">
-      <div class="welcome"><div><p class="eyebrow">ব্যবসার সারাংশ</p><h1>আজকের হিসেব</h1><p class="muted" id="todayLabel"></p></div><div class="leaf">৳</div></div>
+      <div class="welcome">
+        <div>
+          <p class="eyebrow">ব্যবসার সারাংশ</p>
+          <h1>আজকের হিসেব</h1>
+          <p class="muted" id="todayLabel"></p>
+        </div>
+        <div class="leaf">৳</div>
+      </div>
+
       <div class="stats">
         <article class="stat"><span>আজকের বিক্রি</span><b id="todaySales">৳০</b></article>
         <article class="stat"><span>আজকের আনুমানিক লাভ</span><b id="todayProfit">৳০</b></article>
-        <article class="stat"><span>বাকি পাওনা</span><b id="receivable">৳০</b></article>
+        <article class="stat"><span>মোট বাকি পাওনা</span><b id="receivable" class="warn-num">৳০</b></article>
         <article class="stat"><span>অপেক্ষমাণ অর্ডার</span><b id="pendingOrders">০</b></article>
       </div>
+
+      <div id="autoBackupBanner" class="notice" style="display:none"></div>
+
       <div class="section-head"><h2>দ্রুত কাজ</h2></div>
       <div class="quick-grid">
         <button class="quick" data-go="productsView"><span>＋</span>পণ্য যোগ</button>
-        <button class="quick" data-go="salesView"><span>৳</span>বিক্রি</button>
+        <button class="quick" data-go="salesView"><span>৳</span>বিক্রি / কার্ট</button>
         <button class="quick" data-go="ordersView"><span>▤</span>অর্ডার</button>
-        <button class="quick" data-go="expensesView"><span>↘</span>খরচ যোগ</button>
+        <button class="quick" data-go="customersView"><span>💳</span>বাকি জমা</button>
       </div>
-      <div class="panel"><div class="section-head"><h2>সাম্প্রতিক কার্যক্রম</h2></div><div id="recentList" class="empty">এখনো কোনো কার্যক্রম নেই।</div></div>
-      <p class="notice">প্রাথমিক সংস্করণ: তথ্য এই ডিভাইসেই সংরক্ষিত হয়। নিয়মিত JSON ব্যাকআপ রাখুন।</p>
+
+      <div class="panel">
+        <div class="section-head"><h2>সাম্প্রতিক কার্যক্রম</h2></div>
+        <div id="recentList" class="empty">এখনো কোনো কার্যক্রম নেই।</div>
+      </div>
+      <p class="notice">ডেটা এই ব্রাউজারে অ্যাকাউন্টভিত্তিক সংরক্ষিত থাকে। নিয়মিত ব্যাকআপ রাখুন।</p>
     </section>
 
     <section class="view" id="productsView">
-      <div class="page-title"><div><p class="eyebrow">ইনভেন্টরি</p><h1>পণ্য ব্যবস্থাপনা</h1></div><button class="primary" id="addProductBtn">＋ পণ্য</button></div>
+      <div class="page-title"><div><p class="eyebrow">ইনভেন্টরি</p><h1>পণ্য ব্যবস্থাপনা</h1></div></div>
       <div class="panel">
         <div class="form-grid">
-          <label>পণ্যের নাম<input id="pName" placeholder="যেমন: বিস্কুট"></label>
+          <label>পণ্যের নাম *<input id="pName" placeholder="যেমন: বিস্কুট"></label>
           <label>SKU / কোড<input id="pSku" placeholder="ঐচ্ছিক"></label>
-          <label>ক্রয়মূল্য (৳)<input id="pCost" type="number" min="0" inputmode="decimal"></label>
-          <label>খুচরা বিক্রয়মূল্য (৳)<input id="pPrice" type="number" min="0" inputmode="decimal"></label>
-          <label>পাইকারি বিক্রয়মূল্য (৳)<input id="pWholesalePrice" type="number" min="0" inputmode="decimal" placeholder="ঐচ্ছিক"></label>
-          <label>প্রারম্ভিক স্টক<input id="pStock" type="number" min="0" inputmode="numeric"></label>
+          <label>ক্রয়মূল্য (৳) *<input id="pCost" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>খুচরা বিক্রয়মূল্য (৳) *<input id="pPrice" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>পাইকারি বিক্রয়মূল্য (৳)<input id="pWholesalePrice" type="number" min="0" step="any" inputmode="decimal" placeholder="ঐচ্ছিক"></label>
+          <label>প্রারম্ভিক স্টক *<input id="pStock" type="number" min="0" step="any" inputmode="numeric"></label>
+          <label>লো-স্টক সতর্কতা সীমা<input id="pLowLimit" type="number" min="0" value="5" inputmode="numeric"></label>
           <label>একক<input id="pUnit" placeholder="পিস / প্যাকেট / কেজি"></label>
         </div>
         <button class="primary full" id="saveProduct">পণ্য সংরক্ষণ</button>
       </div>
+
+      <div class="panel filter-bar">
+        <input id="productSearch" placeholder="পণ্য বা কোড খুঁজুন...">
+        <label class="check-row" style="margin:0;white-space:nowrap">
+          <input type="checkbox" id="lowStockOnly">
+          <span>শুধু কম স্টক</span>
+        </label>
+      </div>
+
       <div class="section-head"><h2>পণ্যের তালিকা</h2><span id="productCount" class="muted"></span></div>
       <div id="productList" class="stack"></div>
     </section>
 
     <section class="view" id="salesView">
-      <div class="page-title"><div><p class="eyebrow">POS ও অর্ডার</p><h1>পণ্য বিক্রি</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">POS ও বিল</p><h1>পণ্য বিক্রি ও বিল</h1></div></div>
       <div class="panel">
         <div class="form-grid two">
           <label>লেনদেনের ধরন
@@ -71,37 +157,52 @@
             </select>
           </label>
         </div>
-        <label>ক্রেতা / দোকান নির্বাচন
-          <select id="saleCustomer"></select>
-        </label>
+
+        <label>ক্রেতা / দোকান নির্বাচন<select id="saleCustomer"></select></label>
         <label id="walkinCustomerWrap">নতুন / সাধারণ ক্রেতার নাম (ঐচ্ছিক)
           <input id="saleWalkinName" placeholder="যেমন: রহিম স্টোর বা ক্রেতার নাম">
         </label>
-        <label>পণ্য নির্বাচন<select id="saleProduct"></select></label>
-        <div class="form-grid two">
-          <label>পরিমাণ<input id="saleQty" type="number" min="1" value="1" inputmode="numeric"></label>
-          <label>বিক্রয়মূল্য (৳) <span id="rateHint" class="rate-badge"></span><input id="salePrice" type="number" min="0" inputmode="decimal"></label>
+
+        <div class="sub-box">
+          <div class="form-grid two">
+            <label style="margin:4px 0">পণ্য নির্বাচন<select id="saleProduct"></select></label>
+            <label style="margin:4px 0">পরিমাণ<input id="saleQty" type="number" min="1" step="any" value="1" inputmode="numeric"></label>
+          </div>
+          <div class="form-grid two">
+            <label style="margin:4px 0">বিক্রয়মূল্য (৳) <span id="rateHint" class="rate-badge"></span><input id="salePrice" type="number" min="0" step="any" inputmode="decimal"></label>
+            <label style="display:flex;align-items:flex-end;margin:4px 0">
+              <button type="button" class="secondary full" style="margin-top:0" id="addSaleCartItem">＋ বিলে পণ্য যোগ</button>
+            </label>
+          </div>
+          <label class="check-row" id="saveCustomRateWrap" style="margin:6px 0 0">
+            <input type="checkbox" id="saveCustomRate">
+            <span>এই ক্রেতার জন্য এই পণ্যের কাস্টম দাম সেভ রাখুন</span>
+          </label>
         </div>
-        <label class="check-row" id="saveCustomRateWrap">
-          <input type="checkbox" id="saveCustomRate">
-          <span>এই ক্রেতার জন্য এই পণ্যের কাস্টম দাম সেভ রাখুন</span>
-        </label>
+
+        <div id="saleCartBox" class="draft empty">বিলে এখনো পণ্য যোগ করা হয়নি।</div>
+
         <div id="salePaidWrap">
-          <label>কত টাকা পেয়েছ (৳) <small id="saleTotalPreview" class="muted"></small><input id="salePaid" type="number" min="0" value="0" inputmode="decimal"></label>
+          <label>কত টাকা পেয়েছ (৳) <small id="saleTotalPreview" class="muted"></small><input id="salePaid" type="number" min="0" step="any" value="0" inputmode="decimal"></label>
         </div>
         <div id="saleOrderNoteWrap" style="display:none">
-          <label>অর্ডার নোট / ডেলিভারি তথ্য (ঐচ্ছিক)<input id="saleOrderNote" placeholder="যেমন: আগামীকাল সকালে ডেলিভারি"></label>
+          <label>অর্ডার নোট (ঐচ্ছিক)<input id="saleOrderNote" placeholder="ডেলিভারি তথ্য"></label>
         </div>
-        <button class="primary full" id="saveSale">নগদ বিক্রি সংরক্ষণ</button>
+        <button class="primary full" id="saveSale">বিক্রি সংরক্ষণ করুন</button>
       </div>
-      <div class="panel"><h2>বিক্রির ইতিহাস</h2><div id="salesList" class="stack empty">এখনো বিক্রি নেই।</div></div>
+
+      <div class="panel">
+        <div class="section-head" style="margin-top:0"><h2>বিক্রির ইতিহাস</h2></div>
+        <input id="salesSearch" placeholder="পণ্য বা ক্রেতার নাম দিয়ে খুঁজুন..." style="margin-bottom:10px">
+        <div id="salesList" class="stack empty">এখনো বিক্রি নেই।</div>
+      </div>
     </section>
 
     <section class="view" id="customersView">
-      <div class="page-title"><div><p class="eyebrow">কাস্টমার ম্যানেজমেন্ট</p><h1>দোকানদার ও ক্রেতা</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">কাস্টমার ও বাকি</p><h1>দোকানদার ও ক্রেতা</h1></div></div>
       <div class="panel">
         <div class="form-grid two">
-          <label>দোকান / ক্রেতার নাম<input id="cName" placeholder="দোকান বা ক্রেতার নাম"></label>
+          <label>দোকান / ক্রেতার নাম *<input id="cName" placeholder="দোকান বা ক্রেতার নাম"></label>
           <label>ফোন (ঐচ্ছিক)<input id="cPhone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
         </div>
         <div class="form-grid two">
@@ -115,11 +216,20 @@
         </div>
         <button class="primary full" id="saveCustomer">ক্রেতা / দোকানদার যোগ করুন</button>
       </div>
+
+      <div class="panel filter-bar">
+        <input id="customerSearch" placeholder="দোকান বা ক্রেতা খুঁজুন...">
+        <label class="check-row" style="margin:0;white-space:nowrap">
+          <input type="checkbox" id="dueOnlyFilter">
+          <span>শুধু বাকিদার</span>
+        </label>
+      </div>
+
       <div id="customerList" class="stack"></div>
     </section>
 
     <section class="view" id="ordersView">
-      <div class="page-title"><div><p class="eyebrow">দোকানে দোকানে অর্ডার</p><h1>অর্ডার ব্যবস্থাপনা</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">অর্ডার ব্যবস্থাপনা</p><h1>অর্ডার ব্যবস্থাপনা</h1></div></div>
       <div class="panel">
         <div class="form-grid two">
           <label>দোকানদার / ক্রেতা<select id="orderCustomer"></select></label>
@@ -130,7 +240,7 @@
             </select>
           </label>
         </div>
-        <div id="newOrderCustomerWrap" class="panel" style="padding:11px;margin:8px 0;background:#0f2019">
+        <div id="newOrderCustomerWrap" class="sub-box">
           <div class="form-grid two">
             <label style="margin:4px 0">নতুন ক্রেতা / দোকানের নাম *<input id="orderNewCustomerName" placeholder="যেমন: মদিনা স্টোর"></label>
             <label style="margin:4px 0">ফোন (ঐচ্ছিক)<input id="orderNewCustomerPhone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
@@ -143,10 +253,10 @@
         </div>
         <div class="form-grid two">
           <label>পণ্য<select id="orderProduct"></select></label>
-          <label>পরিমাণ<input id="orderQty" type="number" min="1" value="1" inputmode="numeric"></label>
+          <label>পরিমাণ<input id="orderQty" type="number" min="1" step="any" value="1" inputmode="numeric"></label>
         </div>
         <div class="form-grid two">
-          <label>দর / ইউনিট মূল্য (৳)<input id="orderPrice" type="number" min="0" inputmode="decimal"></label>
+          <label>দর / ইউনিট মূল্য (৳)<input id="orderPrice" type="number" min="0" step="any" inputmode="decimal"></label>
           <label style="display:flex;align-items:flex-end"><button type="button" class="secondary full" style="margin-top:0" id="addOrderItem">＋ অর্ডারে পণ্য যোগ</button></label>
         </div>
         <div id="orderDraft" class="draft empty">এখনো পণ্য যোগ করা হয়নি।</div>
@@ -154,6 +264,7 @@
         <button class="primary full" id="saveOrder">অর্ডার তৈরি করুন</button>
       </div>
       <div class="section-head"><h2>অর্ডারের তালিকা</h2></div>
+      <input id="orderSearch" placeholder="ক্রেতা বা পণ্যের নাম দিয়ে অর্ডার খুঁজুন..." style="margin-bottom:10px">
       <div id="orderList" class="stack"></div>
     </section>
 
@@ -167,7 +278,7 @@
           <option>বিদ্যুৎ বিল</option><option>WiFi বিল</option><option>বাড়ির বাজার</option><option>ওষুধ</option><option>যাতায়াত</option><option>দোকান ভাড়া</option><option>কর্মচারীর বেতন</option><option>মেরামত</option><option>প্যাকেজিং</option><option>অন্যান্য</option>
         </select></label>
         <div class="form-grid two">
-          <label>পরিমাণ (৳)<input id="expenseAmount" type="number" min="0" inputmode="decimal"></label>
+          <label>পরিমাণ (৳)<input id="expenseAmount" type="number" min="0" step="any" inputmode="decimal"></label>
           <label>তারিখ<input id="expenseDate" type="date"></label>
         </div>
         <label>বিবরণ<input id="expenseNote" placeholder="ঐচ্ছিক"></label>
@@ -184,18 +295,56 @@
         <article class="stat"><span>ব্যবসার খরচ</span><b id="businessExpense">৳০</b></article>
         <article class="stat"><span>আনুমানিক নিট লাভ</span><b id="netProfit">৳০</b></article>
       </div>
-      <div class="panel"><h2>হিসাব বোঝার নিয়ম</h2><p class="muted">নিট লাভ = বিক্রি হওয়া পণ্যের বিক্রয়মূল্য − বিক্রি হওয়া পণ্যের ক্রয়মূল্য − ব্যবসার খরচ। ব্যক্তিগত খরচ আলাদা দেখানো হয়। এই প্রাথমিক সংস্করণে কর, পরিবহন-ভিত্তিক পণ্য খরচ ও অন্যান্য সমন্বয় এখনো স্বয়ংক্রিয় নয়।</p></div>
-      <div class="panel"><h2>ডেটা ব্যবস্থাপনা</h2><p class="muted">ব্যাকআপ ফাইল ডাউনলোড করুন। অন্য ডিভাইসে JSON ফাইল ইমপোর্ট করে তথ্য ফিরিয়ে আনা যাবে।</p><button class="secondary full" id="restoreBtn">ব্যাকআপ ইমপোর্ট</button><input type="file" id="restoreFile" accept="application/json" hidden></div>
+      <div class="panel"><h2>হিসাব বোঝার নিয়ম</h2><p class="muted">নিট লাভ = বিক্রি হওয়া পণ্যের বিক্রয়মূল্য − বিক্রি হওয়া পণ্যের ক্রয়মূল্য − ব্যবসার খরচ।</p></div>
+      <div class="panel"><h2>ডেটা ব্যবস্থাপনা</h2><p class="muted">ব্যাকআপ ফাইল ডাউনলোড করুন বা JSON ব্যাকআপ ইমপোর্ট করুন।</p><button class="secondary full" id="restoreBtn">ব্যাকআপ ইমপোর্ট</button><input type="file" id="restoreFile" accept="application/json" hidden></div>
     </section>
 
     <section class="view" id="settingsView">
-      <div class="page-title"><div><p class="eyebrow">অ্যাপ সেটিংস</p><h1>সেটিংস</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">নিরাপত্তা ও ব্যাকআপ</p><h1>সেটিংস</h1></div></div>
       <div class="panel">
-        <h2>ব্যবহারকারী ও নিরাপত্তা</h2>
-        <p class="muted">এই প্রোটোটাইপে এখনো Google Login, কর্মচারীর আলাদা লগইন ও অনলাইন ডেটা Sync যুক্ত হয়নি। বাস্তব ব্যবহারের আগে এগুলো যুক্ত ও পরীক্ষা করতে হবে।</p>
-        <div class="notice">এই ডিভাইসের ব্রাউজার ডেটা মুছে গেলে ব্যাকআপ ছাড়া তথ্য হারাতে পারে।</div>
+        <h2>অ্যাকাউন্ট প্রোফাইল</h2>
+        <p class="muted" id="currentAccountInfo"></p>
+        <div class="action-row">
+          <button type="button" class="secondary" id="switchAccountBtn">অ্যাকাউন্ট পরিবর্তন / লগআউট</button>
+        </div>
       </div>
-      <div class="panel"><h2>অর্ডার গ্রহণ নীতি</h2><p class="muted">Owner অথবা অনুমোদিত Employee দোকানদারের কাছ থেকে নিশ্চিত হয়ে প্রতিটি পণ্যের গৃহীত ও ফেরত পরিমাণ ঠিক করে Accept করতে পারবে।</p></div>
+
+      <div class="panel">
+        <h2>সিকিউরিটি পিন লক</h2>
+        <label class="check-row">
+          <input type="checkbox" id="pinEnabledToggle">
+          <span>অ্যাপে ঢুকতে ৪ সংখ্যার সিকিউরিটি পিন লক চালু রাখুন</span>
+        </label>
+        <div class="form-grid two">
+          <label>নতুন ৪-সংখ্যার পিন<input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="যেমন: 1234"></label>
+          <label>পিন নিশ্চিত করুন<input id="confirmPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="আবার লিখুন"></label>
+        </div>
+        <div class="action-row">
+          <button type="button" class="primary" id="savePinBtn">পিন সেভ করুন</button>
+          <button type="button" class="secondary" id="lockAppNowSettingsBtn">এখনই লক করুন</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>জিমেইল অটো-ব্যাকআপ শিডিউল</h2>
+        <label class="check-row">
+          <input type="checkbox" id="autoBackupEnabled">
+          <span>নির্ধারিত সময়ে Wi-Fi পেলে অটো-ব্যাকআপ চালু রাখুন</span>
+        </label>
+        <div class="form-grid two">
+          <label>ব্যাকআপ জিমেইল অ্যাড্রেস<input id="backupGmailInput" type="email" placeholder="yourname@gmail.com"></label>
+          <label>ব্যাকআপ সময়<input id="backupTimeInput" type="time" value="07:00"></label>
+        </div>
+        <label class="check-row">
+          <input type="checkbox" id="wifiOnlyBackup" checked>
+          <span>শুধু Wi-Fi / নেটওয়ার্ক সংযুক্ত থাকলে অটো-ব্যাকআপ করুন</span>
+        </label>
+        <p class="muted" id="backupStatusText"></p>
+        <div class="action-row">
+          <button type="button" class="primary" id="saveBackupConfigBtn">ব্যাকআপ সেটিংস সংরক্ষণ</button>
+          <button type="button" class="secondary" id="runBackupNowBtn">এখনই ব্যাকআপ নিন</button>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -209,6 +358,16 @@
     <button class="nav-item" data-view="settingsView"><span>⚙</span><small>আরও</small></button>
   </nav>
 
+  <dialog id="dueDialog">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">বাকি আদায়</p><h2 id="dueDialogTitle">বাকি জমা নিন</h2></div><button class="icon-btn" value="cancel">✕</button></div>
+      <p id="dueSummaryText" class="muted"></p>
+      <label>জমার পরিমাণ (৳) *<input id="dueCollectAmount" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label>নোট (ঐচ্ছিক)<input id="dueCollectNote" placeholder="নগদ বা বিকাশ জমা"></label>
+      <button type="button" class="primary full" id="confirmDueBtn">বাকি জমা নিশ্চিত করুন</button>
+    </form>
+  </dialog>
+
   <dialog id="acceptDialog">
     <form method="dialog" class="dialog-form">
       <div class="dialog-head"><div><p class="eyebrow">ডেলিভারি যাচাই</p><h2>পণ্য গ্রহণ নিশ্চিত</h2></div><button class="icon-btn" value="cancel">✕</button></div>
@@ -219,31 +378,4 @@
     </form>
   </dialog>
 
-  <dialog id="levelDialog">
-    <form method="dialog" class="dialog-form">
-      <div class="dialog-head"><h2>দোকানদারের রিপোর্ট</h2><button class="icon-btn" value="cancel">✕</button></div>
-      <label>রিপোর্টের ধরন<select id="reportType"><option>সময়মতো টাকা দেয়নি</option><option>পণ্য ফেরত / অভিযোগ</option><option>ভুল তথ্য দিয়েছে</option><option>ভালো পেমেন্ট ইতিহাস</option><option>অন্যান্য</option></select></label>
-      <label>বিস্তারিত<textarea id="reportDetails" rows="3" placeholder="ঘটনার তথ্য লিখুন"></textarea></label>
-      <label>অবস্থা<select id="reportStatus"><option>যাচাই বাকি</option><option>যাচাই করা হয়েছে</option><option>সমাধান হয়েছে</option></select></label>
-      <button type="button" class="primary full" id="saveReport">রিপোর্ট সংরক্ষণ</button>
-    </form>
-  </dialog>
-
-  <dialog id="priceDialog">
-    <form method="dialog" class="dialog-form">
-      <div class="dialog-head"><div><p class="eyebrow">কাস্টম রেট</p><h2 id="priceDialogTitle">ক্রেতার বিশেষ দাম</h2></div><button class="icon-btn" value="cancel">✕</button></div>
-      <p class="muted">এই ক্রেতার জন্য নির্দিষ্ট পণ্যের আলাদা বিক্রয়মূল্য সেট করুন। বিক্রি বা অর্ডারের সময় এই দাম অটোমেটিক চলে আসবে।</p>
-      <div class="form-grid two">
-        <label>পণ্য<select id="cpProduct"></select></label>
-        <label>কাস্টম দাম (৳)<input id="cpPrice" type="number" min="0" inputmode="decimal" placeholder="দাম লিখুন"></label>
-      </div>
-      <button type="button" class="primary full" id="saveCustomPriceBtn">কাস্টম দাম সংরক্ষণ</button>
-      <div class="section-head"><h2>সেভ করা কাস্টম দাম</h2></div>
-      <div id="customPriceList" class="stack"></div>
-    </form>
-  </dialog>
-
-  <div id="toast" class="toast" role="status"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+  <dialog 
