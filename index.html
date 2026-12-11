@@ -43,7 +43,8 @@
           <label>পণ্যের নাম<input id="pName" placeholder="যেমন: বিস্কুট"></label>
           <label>SKU / কোড<input id="pSku" placeholder="ঐচ্ছিক"></label>
           <label>ক্রয়মূল্য (৳)<input id="pCost" type="number" min="0" inputmode="decimal"></label>
-          <label>বিক্রয়মূল্য (৳)<input id="pPrice" type="number" min="0" inputmode="decimal"></label>
+          <label>খুচরা বিক্রয়মূল্য (৳)<input id="pPrice" type="number" min="0" inputmode="decimal"></label>
+          <label>পাইকারি বিক্রয়মূল্য (৳)<input id="pWholesalePrice" type="number" min="0" inputmode="decimal" placeholder="ঐচ্ছিক"></label>
           <label>প্রারম্ভিক স্টক<input id="pStock" type="number" min="0" inputmode="numeric"></label>
           <label>একক<input id="pUnit" placeholder="পিস / প্যাকেট / কেজি"></label>
         </div>
@@ -54,29 +55,65 @@
     </section>
 
     <section class="view" id="salesView">
-      <div class="page-title"><div><p class="eyebrow">POS</p><h1>পণ্য বিক্রি</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">POS ও অর্ডার</p><h1>পণ্য বিক্রি</h1></div></div>
       <div class="panel">
+        <div class="form-grid two">
+          <label>লেনদেনের ধরন
+            <select id="saleMode">
+              <option value="নগদ বিক্রি">নগদ বিক্রি</option>
+              <option value="অর্ডার নেওয়া">অর্ডার নেওয়া</option>
+            </select>
+          </label>
+          <label>বিক্রির ধরন
+            <select id="saleTier">
+              <option value="খুচরা বিক্রি">খুচরা বিক্রি</option>
+              <option value="পাইকারি বিক্রি">পাইকারি বিক্রি</option>
+            </select>
+          </label>
+        </div>
+        <label>ক্রেতা / দোকান নির্বাচন
+          <select id="saleCustomer"></select>
+        </label>
+        <label id="walkinCustomerWrap">নতুন / সাধারণ ক্রেতার নাম (ঐচ্ছিক)
+          <input id="saleWalkinName" placeholder="যেমন: রহিম স্টোর বা ক্রেতার নাম">
+        </label>
         <label>পণ্য নির্বাচন<select id="saleProduct"></select></label>
         <div class="form-grid two">
           <label>পরিমাণ<input id="saleQty" type="number" min="1" value="1" inputmode="numeric"></label>
-          <label>বিক্রয়মূল্য (৳)<input id="salePrice" type="number" min="0" inputmode="decimal"></label>
+          <label>বিক্রয়মূল্য (৳) <span id="rateHint" class="rate-badge"></span><input id="salePrice" type="number" min="0" inputmode="decimal"></label>
         </div>
-        <label>ক্রেতা / দোকান<select id="saleCustomer"></select></label>
-        <label>কত টাকা পেয়েছ (৳)<input id="salePaid" type="number" min="0" value="0" inputmode="decimal"></label>
-        <button class="primary full" id="saveSale">বিক্রি সংরক্ষণ</button>
+        <label class="check-row" id="saveCustomRateWrap">
+          <input type="checkbox" id="saveCustomRate">
+          <span>এই ক্রেতার জন্য এই পণ্যের কাস্টম দাম সেভ রাখুন</span>
+        </label>
+        <div id="salePaidWrap">
+          <label>কত টাকা পেয়েছ (৳) <small id="saleTotalPreview" class="muted"></small><input id="salePaid" type="number" min="0" value="0" inputmode="decimal"></label>
+        </div>
+        <div id="saleOrderNoteWrap" style="display:none">
+          <label>অর্ডার নোট / ডেলিভারি তথ্য (ঐচ্ছিক)<input id="saleOrderNote" placeholder="যেমন: আগামীকাল সকালে ডেলিভারি"></label>
+        </div>
+        <button class="primary full" id="saveSale">নগদ বিক্রি সংরক্ষণ</button>
       </div>
       <div class="panel"><h2>বিক্রির ইতিহাস</h2><div id="salesList" class="stack empty">এখনো বিক্রি নেই।</div></div>
     </section>
 
     <section class="view" id="customersView">
-      <div class="page-title"><div><p class="eyebrow">কাস্টমার ম্যানেজমেন্ট</p><h1>দোকানদার</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">কাস্টমার ম্যানেজমেন্ট</p><h1>দোকানদার ও ক্রেতা</h1></div></div>
       <div class="panel">
         <div class="form-grid two">
-          <label>দোকান / মালিকের নাম<input id="cName" placeholder="দোকানের নাম"></label>
+          <label>দোকান / ক্রেতার নাম<input id="cName" placeholder="দোকান বা ক্রেতার নাম"></label>
           <label>ফোন (ঐচ্ছিক)<input id="cPhone" inputmode="tel" placeholder="01XXXXXXXXX"></label>
         </div>
-        <label>ঠিকানা<input id="cAddress" placeholder="এলাকা / বাজার"></label>
-        <button class="primary full" id="saveCustomer">দোকানদার যোগ করুন</button>
+        <div class="form-grid two">
+          <label>ক্রেতার ধরন
+            <select id="cType">
+              <option value="পাইকারি">পাইকারি ক্রেতা / দোকান</option>
+              <option value="খুচরা">খুচরা ক্রেতা</option>
+            </select>
+          </label>
+          <label>ঠিকানা<input id="cAddress" placeholder="এলাকা / বাজার"></label>
+        </div>
+        <button class="primary full" id="saveCustomer">ক্রেতা / দোকানদার যোগ করুন</button>
       </div>
       <div id="customerList" class="stack"></div>
     </section>
@@ -84,12 +121,23 @@
     <section class="view" id="ordersView">
       <div class="page-title"><div><p class="eyebrow">দোকানে দোকানে অর্ডার</p><h1>অর্ডার ব্যবস্থাপনা</h1></div></div>
       <div class="panel">
-        <label>দোকানদার<select id="orderCustomer"></select></label>
+        <div class="form-grid two">
+          <label>দোকানদার / ক্রেতা<select id="orderCustomer"></select></label>
+          <label>বিক্রির ধরন
+            <select id="orderTier">
+              <option value="পাইকারি বিক্রি">পাইকারি বিক্রি</option>
+              <option value="খুচরা বিক্রি">খুচরা বিক্রি</option>
+            </select>
+          </label>
+        </div>
         <div class="form-grid two">
           <label>পণ্য<select id="orderProduct"></select></label>
           <label>পরিমাণ<input id="orderQty" type="number" min="1" value="1" inputmode="numeric"></label>
         </div>
-        <button class="secondary full" id="addOrderItem">＋ অর্ডারে পণ্য যোগ</button>
+        <div class="form-grid two">
+          <label>দর / ইউনিট মূল্য (৳)<input id="orderPrice" type="number" min="0" inputmode="decimal"></label>
+          <label style="display:flex;align-items:flex-end"><button type="button" class="secondary full" style="margin-top:0" id="addOrderItem">＋ অর্ডারে পণ্য যোগ</button></label>
+        </div>
         <div id="orderDraft" class="draft empty">এখনো পণ্য যোগ করা হয়নি।</div>
         <label>নোট (ঐচ্ছিক)<textarea id="orderNote" rows="2" placeholder="ডেলিভারির সময় / বিশেষ নির্দেশনা"></textarea></label>
         <button class="primary full" id="saveOrder">অর্ডার তৈরি করুন</button>
@@ -143,11 +191,13 @@
   <nav class="bottom-nav">
     <button class="nav-item active" data-view="dashboardView"><span>⌂</span><small>হোম</small></button>
     <button class="nav-item" data-view="productsView"><span>▦</span><small>পণ্য</small></button>
+    <button class="nav-item" data-view="salesView"><span>৳</span><small>বিক্রি</small></button>
     <button class="nav-item" data-view="ordersView"><span>▤</span><small>অর্ডার</small></button>
     <button class="nav-item" data-view="customersView"><span>♙</span><small>দোকানদার</small></button>
     <button class="nav-item" data-view="reportsView"><span>▥</span><small>রিপোর্ট</small></button>
     <button class="nav-item" data-view="settingsView"><span>⚙</span><small>আরও</small></button>
   </nav>
+
   <dialog id="acceptDialog">
     <form method="dialog" class="dialog-form">
       <div class="dialog-head"><div><p class="eyebrow">ডেলিভারি যাচাই</p><h2>পণ্য গ্রহণ নিশ্চিত</h2></div><button class="icon-btn" value="cancel">✕</button></div>
@@ -157,6 +207,7 @@
       <button type="button" class="primary full" id="confirmAccept">গ্রহণ নিশ্চিত করুন</button>
     </form>
   </dialog>
+
   <dialog id="levelDialog">
     <form method="dialog" class="dialog-form">
       <div class="dialog-head"><h2>দোকানদারের রিপোর্ট</h2><button class="icon-btn" value="cancel">✕</button></div>
@@ -166,6 +217,21 @@
       <button type="button" class="primary full" id="saveReport">রিপোর্ট সংরক্ষণ</button>
     </form>
   </dialog>
+
+  <dialog id="priceDialog">
+    <form method="dialog" class="dialog-form">
+      <div class="dialog-head"><div><p class="eyebrow">কাস্টম রেট</p><h2 id="priceDialogTitle">ক্রেতার বিশেষ দাম</h2></div><button class="icon-btn" value="cancel">✕</button></div>
+      <p class="muted">এই ক্রেতার জন্য নির্দিষ্ট পণ্যের আলাদা বিক্রয়মূল্য সেট করুন। বিক্রি বা অর্ডারের সময় এই দাম অটোমেটিক চলে আসবে।</p>
+      <div class="form-grid two">
+        <label>পণ্য<select id="cpProduct"></select></label>
+        <label>কাস্টম দাম (৳)<input id="cpPrice" type="number" min="0" inputmode="decimal" placeholder="দাম লিখুন"></label>
+      </div>
+      <button type="button" class="primary full" id="saveCustomPriceBtn">কাস্টম দাম সংরক্ষণ</button>
+      <div class="section-head"><h2>সেভ করা কাস্টম দাম</h2></div>
+      <div id="customPriceList" class="stack"></div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" role="status"></div>
   <script src="app.js"></script>
 </body>
