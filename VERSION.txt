@@ -1,0 +1,13 @@
+আমার হিসেব — Amar Hisheb Premium v4
+Update Serial: 07
+Date: 2026-12-12
+Cache version: amar-hisheb-cache-v7
+
+এই update-এ যা ঠিক করা হয়েছে:
+1. UI color theme: Dark Purple + Cream Blue + White (সব panel/card/input/button/nav নতুন রঙে)
+2. Toast/popup অবস্থান ফিক্স: popover সরানো হয়েছে, এখন স্ক্রিনের নিচে মাঝখানে ঠিকভাবে দেখায় (আগে উপরে-বামে স্ক্রিনের বাইরে যেত)
+3. Google সাইন-ইন বাটন লগইন স্ক্রিনের একদম উপরে আনা হয়েছে (ফর্মের নিচে নয়)
+4. Settings → Google সাইন-ইন থেকে নিজের Google Client ID দেওয়া যাবে; Client ID দিলেই Google বাটন সরাসরি সাইন-ইন করবে
+5. Service Worker cache v7 — পুরনো cached version আটকে থাকবে না
+
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (আগের ফাইলগুলো replace করুন), তারপর ব্রাউজারে একবার hard refresh করুন।
