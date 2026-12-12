@@ -1,4 +1,4 @@
-const CACHE = 'amar-hisheb-cache-v8';
+const CACHE = 'amar-hisheb-cache-v9';
 const ASSETS = [
   './',
   './index.html',

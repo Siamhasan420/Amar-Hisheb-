@@ -55,7 +55,20 @@
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C37.3 38.9 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
         <span>Google দিয়ে সাইন-ইন করুন</span>
       </button>
-      <p class="muted" style="margin:6px 0 0">প্রথমবারের জন্য সেটিংস → Google সাইন-ইন থেকে Client ID দিন (একবারই লাগে)</p>
+      <p class="muted" style="margin:6px 0 0">বাটনে চাপলে Google-এর popup খুলবে — সেখানে অ্যাকাউন্ট বেছে নিন। প্রয়োজনে Google নিজেই আপনার ফোনে verification code / 2-step যাচাই চাইবে। প্রথমবারের জন্য নিচের ধাপে একবার Client ID দিন (একবারই লাগে)</p>
+      <div id="googleButtonWrap" style="display:flex;justify-content:center;margin-top:8px"></div>
+      <details class="compact-details" id="googleSetupDetails" style="text-align:left;margin-top:8px">
+        <summary>Google সাইন-ইন চালু করুন (প্রথমবার — ২ মিনিট)</summary>
+        <ol class="muted" style="margin:6px 0;padding-left:18px">
+          <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a>-এ যান (ফ্রি)</li>
+          <li>Create Credentials → OAuth client ID → Web application বেছে নিন</li>
+          <li>Authorized JavaScript origins-এ যোগ করুন: <b>https://siamhasan420.github.io</b></li>
+          <li>যে Client ID পাবেন তা এখানে বসান</li>
+        </ol>
+        <label>Google Client ID<input id="googleClientIdLoginInput" placeholder="xxxxxxxx.apps.googleusercontent.com"></label>
+        <button type="button" class="primary full" id="saveGoogleClientIdLoginBtn">সংরক্ষণ করে Google বাটন চালু করুন</button>
+        <p class="muted" id="googleSetupStatus" style="margin:6px 0 0"></p>
+      </details>
       <form id="loginForm" novalidate>
         <div id="existingAccountHint" class="auth-hint" style="display:none"></div>
         <label>ইমেইল বা ফোন<input id="loginId" autocomplete="username" placeholder="owner@example.com বা 017..."></label>
@@ -340,7 +353,7 @@
     <section class="view" id="settingsView">
       <div class="page-title"><div><p class="eyebrow">নিরাপত্তা ও ব্যাকআপ</p><h1>সেটিংস</h1></div></div>
       <div class="panel">
-        <h2>থিম</h2>
+        <h2>🎨 থিম</h2>
         <label>থিম নির্বাচন করুন
           <select id="themeSelect">
             <option value="light">Light Theme (বর্তমান)</option>
@@ -350,7 +363,7 @@
       </div>
 
       <div class="panel">
-        <h2>দ্রুত শর্টকাট</h2>
+        <h2>⚡ দ্রুত শর্টকাট</h2>
         <div class="action-row" style="margin-top:0">
           <button type="button" class="secondary" data-go="customersView">দোকানদার / বাকি</button>
           <button type="button" class="secondary" data-go="expensesView">খরচ</button>
@@ -361,7 +374,7 @@
       </div>
 
       <div class="panel">
-        <h2>অ্যাকাউন্ট প্রোফাইল</h2>
+        <h2>👤 অ্যাকাউন্ট প্রোফাইল</h2>
         <p class="muted" id="currentAccountInfo"></p>
         <div class="action-row">
           <button type="button" class="secondary" id="switchAccountBtn">অ্যাকাউন্ট পরিবর্তন / লগআউট</button>
@@ -369,7 +382,7 @@
       </div>
 
       <div class="panel">
-        <h2>সিকিউরিটি পিন লক</h2>
+        <h2>🔒 সিকিউরিটি পিন লক</h2>
         <label class="check-row">
           <input type="checkbox" id="pinEnabledToggle">
           <span>অ্যাপে ঢুকতে ৪ সংখ্যার সিকিউরিটি পিন লক চালু রাখুন</span>
@@ -387,10 +400,11 @@
       </div>
 
       <div class="panel">
-        <h2>জিমেইল অটো-ব্যাকআপ শিডিউল</h2>
+        <h2>☁️ অটো-ব্যাকআপ (Google Drive)</h2>
+        <p class="muted">ব্যাকআপ এখন Google Drive-এ হবে — ফোনের storage-এ ফাইল জমবে না। নির্ধারিত সময়ে Drive-এ আপলোড হবে, আর অনলাইন হলেই অটো-সিঙ্ক হবে (নিচের Google প্যানেল থেকে Drive চালু করুন)।</p>
         <label class="check-row">
           <input type="checkbox" id="autoBackupEnabled">
-          <span>নির্ধারিত সময়ে Wi-Fi পেলে অটো-ব্যাকআপ চালু রাখুন</span>
+          <span>নির্ধারিত সময়ে Wi-Fi পেলে Drive-এ অটো-ব্যাকআপ চালু রাখুন</span>
         </label>
         <div class="form-grid">
           <label>ব্যাকআপ জিমেইল অ্যাড্রেস<input id="backupGmailInput" type="email" placeholder="yourname@gmail.com"></label>
@@ -403,12 +417,12 @@
         <p class="muted" id="backupStatusText"></p>
         <div class="action-row">
           <button type="button" class="primary" id="saveBackupConfigBtn">ব্যাকআপ সেটিংস সংরক্ষণ</button>
-          <button type="button" class="secondary" id="runBackupNowBtn">এখনই ব্যাকআপ নিন</button>
+          <button type="button" class="secondary" id="runBackupNowBtn">এখনই Drive-এ ব্যাকআপ নিন</button>
         </div>
       </div>
 
       <div class="panel">
-        <h2>Google সাইন-ইন</h2>
+        <h2>🔐 Google সাইন-ইন</h2>
         <details class="compact-details">
           <summary>Client ID কীভাবে পাবেন?</summary>
           <p class="muted">Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID (Web application) → Authorized JavaScript origins-এ <b>https://siamhasan420.github.io</b> যোগ করুন। Client ID একবার দিলেই Google বাটন সরাসরি কাজ করবে।</p>
@@ -417,10 +431,16 @@
         <div class="action-row">
           <button type="button" class="primary" id="saveGoogleClientIdBtn">Client ID সংরক্ষণ করুন</button>
         </div>
+        <h3 style="font-size:13px;color:#6d28d9;margin:14px 0 4px">Google Drive অটো-ব্যাকআপ (Sync)</h3>
+        <p class="muted" id="driveSyncStatus">চালু করা হয়নি। চালু করলে অনলাইন হলেই আপনার ডেটার ব্যাকআপ Google Drive-এর অ্যাপ ফোল্ডারে আপলোড হবে।</p>
+        <div class="action-row">
+          <button type="button" class="secondary" id="driveSyncBtn">Drive ব্যাকআপ চালু করুন</button>
+          <button type="button" class="secondary" id="driveSyncNowBtn">এখনই Drive-এ আপলোড করুন</button>
+        </div>
       </div>
 
       <div class="panel">
-        <h2>প্রিমিয়াম</h2>
+        <h2>⭐ প্রিমিয়াম</h2>
         <label class="check-row">
           <input type="checkbox" id="premiumToggle">
           <span>প্রিমিয়াম চালু করুন (সব অপশন খোলা রাখবে)</span>
@@ -429,7 +449,7 @@
       </div>
 
       <div class="panel">
-        <h2>অতিরিক্ত সেটিংস</h2>
+        <h2>⚙️ অতিরিক্ত সেটিংস</h2>
         <label class="check-row">
           <input type="checkbox" id="showImagesToggle">
           <span>পণ্যের ছবি দেখুন</span>

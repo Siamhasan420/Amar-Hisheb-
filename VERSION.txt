@@ -1,13 +1,15 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 08
+Update Serial: 09
 Date: 2026-12-12
-Cache version: amar-hisheb-cache-v8
+Cache version: amar-hisheb-cache-v9
 
 এই update-এ যা আছে:
-1. Customize Shortcut: Home-এর বাটন "স্ক্যাপলাইন এডিট করুন" সরিয়ে নাম দেওয়া হয়েছে "Customize Shortcut" — একই বাটন Settings-এও আছে
-2. নিচের Bottom Nav হালকা করা হয়েছে: default-এ শুধু Home, পণ্য, বিক্রি, অর্ডার, আরও (Settings) দেখাবে। Customers/খরচ/রিপোর্ট এখন Home-এর দ্রুত কাজ + Settings → দ্রুত শর্টকাটে আছে। Customize Shortcut থেকে ব্যবহারকারী নিজে বেছে নিতে পারবেন কোন বাটন নিচে দেখাবে, কোন Home shortcut দেখাবে, আর label/icon বদলাতে পারবেন (সব স্থায়ীভাবে সেভ হয়)
-3. Settings compact: panel-এর padding/margin কমানো, Google Client ID-এর লম্বা নির্দেশনা details-এর ভিতরে রাখা
-4. Security: দুর্বল PIN (1234, 0000, 1111, 1212, ধারাবাহিক সংখ্যা) নেওয়া হবে না। ভুল PIN ৫ বার দিলে পাসওয়ার্ড দিয়ে আনলক করতে হবে, বাকি চেষ্টার সংখ্যা দেখাবে
-5. Theme: Settings → থিম থেকে Light Theme (আগেরটা) / Dark Theme বেছে নেওয়া যাবে, পছন্দ মনে রাখা হয়
+1. Google login নতুন পদ্ধতিতে: আগের One-Tap বাদ দিয়ে এখন Google-এর popup (OAuth) খুলবে — সেখানে অ্যাকাউন্ট বেছে নিন, প্রয়োজনে Google নিজেই verification code / 2-step যাচাই চাইবে। তারপর Google থেকে verified ইমেইল/নাম নিয়ে সরাসরি লগইন হয়। Client ID লগইন স্ক্রিনেই দেওয়া যাবে (প্রথমবার একবার)
+2. Refresh করলে PIN বারবার চাইবে না: একবার PIN দিলে এই ট্যাব সেশন জুড়ে মনে থাকে; নতুন ট্যাব/ব্রাউজার বন্ধ করে খুললে আবার চাইবে (নিরাপত্তার জন্য)। লক বাটনে চাপলে বা লগআউট করলে আবার PIN লাগবে
+3. Icon বড় করা হয়েছে: brand mark, নিচের nav, দ্রুত কাজ, topbar বাটন, PIN pad — সব আগের চেয়ে বড়
+4. Settings redesign: প্রতিটি প্যানেলে আইকনসহ শিরোনাম ও বামে রঙিন বর্ডার; বড় স্ক্রিনে ২ কলাম কার্ড গ্রিড
+5. Backup এখন Google Drive-এ: Settings-এর "এখনই Drive-এ ব্যাকআপ নিন", টপবার backup বাটন, নির্ধারিত সময়ের অটো-ব্যাকআপ এবং ডেটা বদলালে অনলাইন হলেই অটো-সিঙ্ক — সব Drive-এর appDataFolder-এ amar-hisheb-backup.json হিসেবে আপলোড হয়। ফোনের storage-এ আর ফাইল জমে না। (Reports পেজের JSON ডাউনলোড শুধু ম্যানুয়াল অপশন হিসেবে আছে)
 
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর ব্রাউজারে hard refresh করুন।
+লক্ষ্য করুন: Google login ও Drive backup কাজ করতে নিজের ফ্রি Google Client ID লাগবে (লগইন স্ক্রিনের ধাপ অনুসরণ করুন)। Brave ব্যবহার করলে popup-এর জন্য Shields বন্ধ করতে হতে পারে।
+
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন।

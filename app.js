@@ -203,6 +203,7 @@
     if (!currentUserId) return;
     storageSet(userStorageKey(currentUserId), JSON.stringify(db));
     if (!skipRender) render();
+    if (typeof scheduleDriveSync === 'function') scheduleDriveSync();
   }
 
   function id() {
@@ -619,7 +620,7 @@
     const acc = accounts.find((a) => {
       const matchEmail = a.email && a.email.toLowerCase() === identLower;
       const matchPhone = a.phone && identPhone && normalizePhone(a.phone) === identPhone;
-      return (matchEmail || matchPhone) && a.pass === pass;
+      return (matchEmail || matchPhone) && a.pass && a.pass === pass;
     });
     if (!acc) return toast('জিমেইল/ফোন বা পাসওয়ার্ড সঠিক নয়');
     guestMode = false;
@@ -637,36 +638,14 @@
     const part = String(token || '').split('.')[1] || '';
     const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
     const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
-    return JSON.parse(atob(padded));
-  }
-
-  async function handleGoogleCredential(credential) {
-    try {
-      const payload = decodeJwtPayload(credential.credential);
-      const email = payload.email;
-      if (!email) throw new Error('No email in Google credential');
-      let acc = accounts.find((a) => a.email && a.email.toLowerCase() === email.toLowerCase());
-      if (!acc) {
-        acc = { id: id(), name: payload.name || email.split('@')[0], email, phone: '', pass: 'google', created: dateNow() };
-        accounts.push(acc);
-        saveAccounts();
-      }
-      guestMode = false;
-      currentUserId = acc.id;
-      setSession(acc.id);
-      db = loadUserDb(acc.id);
-      clearAuthForms();
-      showAuth(false);
-      nav('dashboardView');
-      initSessionUI();
-      toast('Google লগইন সফল হয়েছে');
-    } catch (e) {
-      console.error(e);
-      toast('Google লগইন ব্যর্থ হয়েছে, আবার চেষ্টা করুন');
-    }
+    const bin = atob(padded);
+    const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+    return JSON.parse(new TextDecoder().decode(bytes));
   }
 
   const GOOGLE_CLIENT_ID_KEY = 'amar-hisheb-google-client-id';
+  const DRIVE_SYNC_KEY = 'amar-hisheb-drive-sync-v1';
+  const DRIVE_FILE_NAME = 'amar-hisheb-backup.json';
   const DEFAULT_GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
   function getGoogleClientId() {
     try {
@@ -675,39 +654,267 @@
     } catch { /* ignore */ }
     return DEFAULT_GOOGLE_CLIENT_ID;
   }
-  let googleInitializedFor = '';
-  function initGoogleSignIn() {
-    const clientId = getGoogleClientId();
-    if (clientId === DEFAULT_GOOGLE_CLIENT_ID) {
-      toast('আগে সেটিংস → Google সাইন-ইন থেকে আপনার Client ID দিন');
-      return false;
-    }
-    if (!window.google || !google.accounts || !google.accounts.id) {
-      toast('Google লোড হচ্ছে, এক মুহূর্ত পর আবার চাপুন');
-      return false;
-    }
-    if (googleInitializedFor !== clientId) {
-      google.accounts.id.initialize({
-        client_id: clientId,
-        callback: handleGoogleCredential,
-        auto_select: false
-      });
-      googleInitializedFor = clientId;
-    }
-    return true;
+  function hasGoogleClientId() {
+    const cid = getGoogleClientId();
+    return cid !== DEFAULT_GOOGLE_CLIENT_ID && /\.apps\.googleusercontent\.com$/.test(cid);
   }
-  $('googleLoginBtn')?.addEventListener('click', () => {
-    if (!initGoogleSignIn()) return;
+  let googleInitializedFor = '';
+  let googleButtonRenderedFor = '';
+  let gsiLoadPromise = null;
+  let driveTokenClient = null;
+  let driveAccessToken = '';
+  let driveTokenExpiry = 0;
+  let driveUploadTimer = null;
+
+  function loadGSI() {
+    if (window.google && google.accounts && google.accounts.id) return Promise.resolve(true);
+    if (gsiLoadPromise) return gsiLoadPromise;
+    gsiLoadPromise = new Promise((resolve) => {
+      const s = document.createElement('script');
+      s.src = 'https://accounts.google.com/gsi/client';
+      s.async = true;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      document.head.appendChild(s);
+      setTimeout(() => resolve(!!(window.google && google.accounts)), 6000);
+    });
+    return gsiLoadPromise;
+  }
+
+  function loginWithGoogleProfile(profile) {
+    const email = profile.email;
+    let acc = accounts.find((a) => a.email && a.email.toLowerCase() === email.toLowerCase());
+    if (!acc) {
+      acc = {
+        id: id(),
+        name: profile.name || email.split('@')[0],
+        email,
+        phone: '',
+        pass: '',
+        google: true,
+        picture: profile.picture || '',
+        created: dateNow()
+      };
+      accounts.push(acc);
+    } else {
+      acc.google = true;
+      if (profile.picture) acc.picture = profile.picture;
+      if (profile.name && !acc.name) acc.name = profile.name;
+    }
+    saveAccounts();
+    guestMode = false;
+    currentUserId = acc.id;
+    setSession(acc.id);
+    db = loadUserDb(acc.id);
+    clearAuthForms();
+    showAuth(false);
+    nav('dashboardView');
+    initSessionUI();
+    toast('Google লগইন সফল হয়েছে — স্বাগতম, ' + acc.name);
+  }
+
+  let googleLoginTokenClient = null;
+  function ensureGoogleLoginTokenClient() {
+    if (googleLoginTokenClient) return googleLoginTokenClient;
+    if (!window.google || !google.accounts || !google.accounts.oauth2) return null;
+    googleLoginTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: getGoogleClientId(),
+      scope: 'openid email profile https://www.googleapis.com/auth/drive.appdata',
+      callback: async (resp) => {
+        if (resp.error || !resp.access_token) {
+          console.error(resp);
+          toast('Google সাইন-ইন বাতিল হয়েছে বা ব্যর্থ হয়েছে');
+          return;
+        }
+        driveAccessToken = resp.access_token;
+        driveTokenExpiry = Date.now() + ((resp.expires_in || 3600) * 1000);
+        try {
+          const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+            headers: { Authorization: 'Bearer ' + resp.access_token }
+          });
+          if (!infoRes.ok) throw new Error('userinfo failed');
+          const profile = await infoRes.json();
+          if (!profile.email) throw new Error('No email');
+          if (profile.email_verified === false) {
+            return toast('এই Google ইমেইলটি verified নয় — অন্য অ্যাকাউন্ট দিয়ে চেষ্টা করুন');
+          }
+          try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
+          loginWithGoogleProfile(profile);
+          updateDriveSyncStatus();
+          scheduleDriveSync();
+        } catch (e) {
+          console.error(e);
+          toast('Google তথ্য পাওয়া যায়নি — আবার চেষ্টা করুন');
+        }
+      }
+    });
+    return googleLoginTokenClient;
+  }
+
+  function renderGoogleButton() {
+    const wrap = $('googleButtonWrap');
+    const customBtn = $('googleLoginBtn');
+    if (wrap) wrap.innerHTML = '';
+    if (customBtn) customBtn.style.display = '';
+  }
+
+  function setGoogleClientId(val) {
+    const v = String(val || '').trim();
+    if (!v) return toast('Google Client ID লিখুন');
+    if (!/^[^\s]+\.apps\.googleusercontent\.com$/.test(v)) {
+      return toast('Client ID-এর ফরম্যাট ঠিক নেই — শেষে .apps.googleusercontent.com থাকতে হবে');
+    }
+    try { localStorage.setItem(GOOGLE_CLIENT_ID_KEY, v); } catch { /* ignore */ }
+    googleInitializedFor = '';
+    googleButtonRenderedFor = '';
+    googleLoginTokenClient = null;
+    driveTokenClient = null;
+    const settingsInput = $('googleClientIdInput');
+    const loginInput = $('googleClientIdLoginInput');
+    if (settingsInput) settingsInput.value = v;
+    if (loginInput) loginInput.value = v;
+    const status = $('googleSetupStatus');
+    if (status) status.textContent = '✔ Client ID সংরক্ষিত — এখন উপরের Google বাটনে চাপ দিন';
+    renderGoogleButton();
+    toast('Google Client ID সংরক্ষিত হয়েছে — এখন Google বাটন কাজ করবে');
+  }
+
+  $('googleLoginBtn')?.addEventListener('click', async () => {
+    if (!hasGoogleClientId()) {
+      const details = $('googleSetupDetails');
+      if (details) { details.open = true; details.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      toast('প্রথমে নিচের ধাপে আপনার Google Client ID দিন');
+      return;
+    }
+    await loadGSI();
+    const client = ensureGoogleLoginTokenClient();
+    if (!client) {
+      return toast('Google লোড হচ্ছে না — Brave দিয়ে দেখলে Shields বন্ধ করে আবার চাপুন');
+    }
     try {
-      google.accounts.id.prompt();
+      client.requestAccessToken({ prompt: 'select_account consent' });
     } catch (e) {
       console.error(e);
-      toast('Google সাইন-ইন খুলতে ব্যর্থ হয়েছে');
+      toast('Google সাইন-ইন খুলতে ব্যর্থ হয়েছে — popup block হয়েছে কিনা দেখুন');
     }
   });
-  // GSI script দেরিতে লোড হলেও initialize করার চেষ্টা (যদি Client ID আগে থেকে থাকে)
+
+  /* -------- Google Drive Backup Sync (appDataFolder) -------- */
+  function driveSyncEnabled() {
+    try { return localStorage.getItem(DRIVE_SYNC_KEY) === '1'; } catch { return false; }
+  }
+  function updateDriveSyncStatus(extra) {
+    const el = $('driveSyncStatus');
+    if (!el) return;
+    if (extra) { el.textContent = extra; return; }
+    el.textContent = driveSyncEnabled()
+      ? '✔ Drive ব্যাকআপ চালু আছে — অনলাইন হলেই অটো-আপলোড হবে।'
+      : 'চালু করা হয়নি। চালু করলে অনলাইন হলেই আপনার ডেটার ব্যাকআপ Google Drive-এর অ্যাপ ফোল্ডারে আপলোড হবে।';
+  }
+  function ensureDriveTokenClient() {
+    if (driveTokenClient) return driveTokenClient;
+    if (!window.google || !google.accounts || !google.accounts.oauth2) return null;
+    driveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: getGoogleClientId(),
+      scope: 'https://www.googleapis.com/auth/drive.appdata',
+      callback: (resp) => {
+        if (resp.error) {
+          console.error(resp);
+          updateDriveSyncStatus('Drive অনুমতি পাওয়া যায়নি — আবার চেষ্টা করুন।');
+          return;
+        }
+        driveAccessToken = resp.access_token || '';
+        driveTokenExpiry = Date.now() + ((resp.expires_in || 3600) * 1000);
+        try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
+        uploadBackupToDrive().then((ok) => {
+          updateDriveSyncStatus(ok ? '✔ Drive-এ ব্যাকআপ আপলোড হয়েছে (' + new Date().toLocaleString('bn-BD') + ')' : 'Drive আপলোড ব্যর্থ — অনলাইন আছেন কিনা দেখুন');
+          toast(ok ? 'Google Drive-এ ব্যাকআপ হয়েছে' : 'Drive আপলোড ব্যর্থ হয়েছে');
+        });
+      }
+    });
+    return driveTokenClient;
+  }
+  async function requestDriveToken(withConsent) {
+    if (!hasGoogleClientId()) {
+      updateDriveSyncStatus('আগে সেটিংসে Google Client ID দিন।');
+      return toast('আগে Google Client ID দিন');
+    }
+    await loadGSI();
+    const client = ensureDriveTokenClient();
+    if (!client) return toast('Google লোড হচ্ছে — এক মুহূর্ত পর আবার চেষ্টা করুন');
+    try {
+      client.requestAccessToken(withConsent ? { prompt: 'select_account consent' } : { prompt: '' });
+    } catch (e) {
+      console.error(e);
+      toast('Drive অনুমতি খুলতে ব্যর্থ হয়েছে');
+    }
+  }
+  async function uploadBackupToDrive() {
+    if (!driveAccessToken || Date.now() > driveTokenExpiry || !navigator.onLine) return false;
+    try {
+      const headers = { Authorization: 'Bearer ' + driveAccessToken };
+      const q = encodeURIComponent("name='" + DRIVE_FILE_NAME + "' and trashed=false");
+      const listRes = await fetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&q=' + q + '&fields=files(id,name)', { headers });
+      if (!listRes.ok) return false;
+      const list = await listRes.json();
+      let fileId = list.files && list.files[0] ? list.files[0].id : '';
+      const body = JSON.stringify(createBackupPayload('Google Drive sync'), null, 2);
+      if (!fileId) {
+        const createRes = await fetch('https://www.googleapis.com/drive/v3/files', {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: DRIVE_FILE_NAME, parents: ['appDataFolder'] })
+        });
+        if (!createRes.ok) return false;
+        const created = await createRes.json();
+        fileId = created.id || '';
+        if (!fileId) return false;
+      }
+      const upRes = await fetch('https://www.googleapis.com/upload/drive/v3/files/' + fileId + '?uploadType=media', {
+        method: 'PATCH',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body
+      });
+      return !!upRes.ok;
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  }
+  function scheduleDriveSync() {
+    if (!driveSyncEnabled() || !navigator.onLine || !currentUserId) return;
+    if (driveUploadTimer) clearTimeout(driveUploadTimer);
+    driveUploadTimer = setTimeout(() => {
+      if (!driveAccessToken || Date.now() > driveTokenExpiry) {
+        if (hasGoogleClientId()) requestDriveToken(false);
+        return;
+      }
+      uploadBackupToDrive().then((ok) => {
+        if (ok) updateDriveSyncStatus('✔ সর্বশেষ Drive ব্যাকআপ: ' + new Date().toLocaleString('bn-BD'));
+      });
+    }, 1500);
+  }
+  window.addEventListener('online', () => scheduleDriveSync());
+  $('driveSyncBtn')?.addEventListener('click', () => requestDriveToken(true));
+  $('driveSyncNowBtn')?.addEventListener('click', async () => {
+    if (!(await requireAccount('Drive ব্যাকআপ'))) return;
+    if (driveAccessToken && Date.now() < driveTokenExpiry) {
+      const ok = await uploadBackupToDrive();
+      return toast(ok ? 'Google Drive-এ আপলোড হয়েছে' : 'Drive আপলোড ব্যর্থ — অনলাইন দেখুন');
+    }
+    requestDriveToken(true);
+  });
+
   window.addEventListener('load', () => {
-    if (getGoogleClientId() !== DEFAULT_GOOGLE_CLIENT_ID) initGoogleSignIn();
+    const savedCid = getGoogleClientId();
+    const loginInput = $('googleClientIdLoginInput');
+    const settingsInput = $('googleClientIdInput');
+    if (savedCid !== DEFAULT_GOOGLE_CLIENT_ID) {
+      if (loginInput) loginInput.value = savedCid;
+      if (settingsInput) settingsInput.value = savedCid;
+    }
+    updateDriveSyncStatus();
+    renderGoogleButton();
   });
 
   $('previewModeBtn').addEventListener('click', () => {
@@ -809,6 +1016,7 @@
   });
 
   function logoutToAuth() {
+    forgetPinUnlock();
     guestMode = false;
     currentUserId = '';
     setSession('');
@@ -837,6 +1045,17 @@
   });
 
   /* -------- bKash-style PIN Lock -------- */
+  /* -------- PIN Lock (refresh-এ বারবার না চাওয়া) -------- */
+  const PIN_UNLOCK_KEY = 'amar-hisheb-pin-unlocked-v1';
+  function pinUnlockedThisSession() {
+    try { return sessionStorage.getItem(PIN_UNLOCK_KEY) === '1'; } catch { return false; }
+  }
+  function rememberPinUnlock() {
+    try { sessionStorage.setItem(PIN_UNLOCK_KEY, '1'); } catch { /* ignore */ }
+  }
+  function forgetPinUnlock() {
+    try { sessionStorage.removeItem(PIN_UNLOCK_KEY); } catch { /* ignore */ }
+  }
   function showPinLock(show) {
     const el = $('pinLockScreen');
     if (!el) return;
@@ -857,6 +1076,7 @@
     if (pinBuffer.length === 4) {
       if (pinBuffer === db.security.pinCode) {
         pinAttempts = 0;
+        rememberPinUnlock();
         showPinLock(false);
         toast('পিন যাচাই সফল');
       } else {
@@ -940,6 +1160,7 @@
     if (!db.security.pinEnabled || !/^\d{4}$/.test(db.security.pinCode)) {
       return toast('আগে সেটিংস থেকে ৪ সংখ্যার পিন চালু করুন');
     }
+    forgetPinUnlock();
     showPinLock(true);
   });
   $('lockAppNowSettingsBtn').addEventListener('click', async () => {
@@ -947,6 +1168,7 @@
     if (!db.security.pinEnabled || !/^\d{4}$/.test(db.security.pinCode)) {
       return toast('আগে ৪-সংখ্যার পিন সেভ করুন');
     }
+    forgetPinUnlock();
     showPinLock(true);
   });
   function isWeakPin(p) {
@@ -978,6 +1200,7 @@
     $('newPinInput').value = '';
     $('confirmPinInput').value = '';
     save();
+    if (db.security.pinEnabled) rememberPinUnlock();
     toast(db.security.pinEnabled ? 'সিকিউরিটি পিন লক চালু হয়েছে' : 'পিন লক বন্ধ করা হয়েছে');
   });
 
@@ -1046,16 +1269,23 @@
 
     if (cfg.lastAutoBackupDate !== today && nowHHMM >= scheduledHHMM && netReady) {
       cfg.lastAutoBackupDate = today;
-      log('অটো-ব্যাকআপ সম্পন্ন (' + (cfg.gmail || 'নির্ধারিত জিমেইল') + ' @ ' + scheduledHHMM + ')');
-      triggerBackup('নির্ধারিত সময় ও নেটওয়ার্ক অটো-ব্যাকআপ', true, true);
+      log('নির্ধারিত সময়ে Drive অটো-ব্যাকআপ (' + scheduledHHMM + ')');
+      save(true);
+      if (driveSyncEnabled()) {
+        scheduleDriveSync();
+      } else if (hasGoogleClientId()) {
+        requestDriveToken(false);
+      }
       if (banner) {
         banner.style.display = 'block';
-        banner.textContent = `✅ আজকের নির্ধারিত সময় (${scheduledHHMM}) অনুযায়ী নেটওয়ার্ক সংযোগে অটো-ব্যাকআপ তৈরি হয়েছে (${cfg.gmail || 'জিমেইল সেট করা নেই'})।`;
+        banner.textContent = driveSyncEnabled()
+          ? `✅ আজকের নির্ধারিত সময় (${scheduledHHMM}) অনুযায়ী Google Drive-এ অটো-ব্যাকআপ হচ্ছে।`
+          : `⏰ ব্যাকআপ সময় (${scheduledHHMM}) হয়েছে — Drive ব্যাকআপ চালু করতে Settings → Google সাইন-ইন থেকে Drive চালু করুন।`;
       }
-      toast('নির্ধারিত সময়ে অটো-ব্যাকআপ সম্পন্ন হয়েছে');
+      toast('নির্ধারিত সময়ে Drive অটো-ব্যাকআপ শুরু হয়েছে');
     } else if (banner) {
       banner.style.display = 'block';
-      banner.textContent = `⏰ অটো-ব্যাকআপ সময়: ${scheduledHHMM} · জিমেইল: ${cfg.gmail || 'সেট করা হয়নি'} · সর্বশেষ ব্যাকআপ: ${cfg.lastAutoBackupDate || 'এখনো হয়নি'}`;
+      banner.textContent = `⏰ অটো-ব্যাকআপ সময়: ${scheduledHHMM} · Drive: ${driveSyncEnabled() ? 'চালু' : 'চালু করা হয়নি'} · সর্বশেষ অটো-ব্যাকআপ: ${cfg.lastAutoBackupDate || 'এখনো হয়নি'}`;
     }
   }
   ['pinEnabledToggle', 'autoBackupEnabled', 'wifiOnlyBackup'].forEach((idName) => {
@@ -1077,13 +1307,10 @@
     } catch { /* ignore */ }
   }
   $('saveGoogleClientIdBtn')?.addEventListener('click', () => {
-    const val = (googleClientIdInput?.value || '').trim();
-    if (!val) return toast('Google Client ID লিখুন');
-    try {
-      localStorage.setItem(GOOGLE_CLIENT_ID_KEY, val);
-    } catch { /* ignore */ }
-    googleInitializedFor = '';
-    toast('Google Client ID সংরক্ষিত হয়েছে — এখন Google বাটন কাজ করবে');
+    setGoogleClientId($('googleClientIdInput')?.value || '');
+  });
+  $('saveGoogleClientIdLoginBtn')?.addEventListener('click', () => {
+    setGoogleClientId($('googleClientIdLoginInput')?.value || '');
   });
 
   /* -------- Theme (Light / Dark) -------- */
@@ -1142,16 +1369,16 @@
     checkScheduledAutoBackup();
     toast('ব্যাকআপ শিডিউল সংরক্ষিত হয়েছে');
   });
-  $('runBackupNowBtn').addEventListener('click', async () => {
+  async function backupToDriveNow() {
     if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
-    triggerBackup('ম্যানুয়াল ব্যাকআপ', true, false);
-    toast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
-  });
-  $('backupBtn').addEventListener('click', async () => {
-    if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
-    triggerBackup('টপবার ব্যাকআপ', true, false);
-    toast('ব্যাকআপ ডাউনলোড শুরু হয়েছে');
-  });
+    if (driveAccessToken && Date.now() < driveTokenExpiry) {
+      const ok = await uploadBackupToDrive();
+      return toast(ok ? 'Google Drive-এ ব্যাকআপ হয়েছে' : 'Drive আপলোড ব্যর্থ — অনলাইন/অনুমতি দেখুন');
+    }
+    requestDriveToken(true);
+  }
+  $('runBackupNowBtn').addEventListener('click', backupToDriveNow);
+  $('backupBtn').addEventListener('click', backupToDriveNow);
   $('exportReportBackupBtn').addEventListener('click', async () => {
     if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
     triggerBackup('রিপোর্ট ব্যাকআপ', true, false);
@@ -2458,7 +2685,7 @@
     updateOrderCustomerVisibility();
     drawSaleCart();
     checkScheduledAutoBackup();
-    if (db.security.pinEnabled && /^\d{4}$/.test(db.security.pinCode)) {
+    if (db.security.pinEnabled && /^\d{4}$/.test(db.security.pinCode) && !pinUnlockedThisSession()) {
       showPinLock(true);
     } else {
       showPinLock(false);
