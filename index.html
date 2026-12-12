@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0d221a">
   <meta name="description" content="Amar Hisheb - bebsha o hisheb bebosthapona">
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
@@ -52,7 +51,6 @@
         <button type="button" class="tab-btn" id="tabRegister">নতুন অ্যাকাউন্ট</button>
       </div>
       <form id="loginForm" novalidate>
-        <div id="existingAccountHint" class="auth-hint" style="display:none"></div>
         <label>ইমেইল বা ফোন<input id="loginId" autocomplete="username" placeholder="owner@example.com বা 017..."></label>
         <label>পাসওয়ার্ড<input id="loginPass" type="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড"></label>
         <button type="submit" class="primary full" id="doLoginBtn">লগইন করুন</button>
@@ -64,13 +62,6 @@
         <label>পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *<input id="regPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড দিন"></label>
         <button type="submit" class="primary full" id="doRegisterBtn">অ্যাকাউন্ট তৈরি ও লগইন</button>
       </form>
-      <div class="auth-divider"><span>অথবা</span></div>
-      <div class="auth-extra">
-        <button type="button" class="secondary full" style="margin-top:0" id="googleLoginBtn">Google চালু করুন</button>
-        <button type="button" class="secondary full" style="margin-top:0" id="previewModeBtn">অ্যাকাউন্ট ছাড়া শুধু ঘুরে দেখুন (Preview)</button>
-        <button type="button" class="tiny-btn gold" style="padding:10px;font-size:12px" id="authRestoreBtn">ব্যাকআপ (.json) থেকে অ্যাকাউন্ট ফিরিয়ে আনুন</button>
-        <input type="file" id="authRestoreFile" accept="application/json,.json" hidden>
-      </div>
     </div>
   </div>
 
@@ -84,17 +75,12 @@
     </div>
     <div class="top-actions">
       <span id="netState" class="pill">স্ট্যাটাস</span>
-      <button type="button" class="tiny-btn gold" id="previewLoginBtn" style="display:none">লগইন</button>
       <button type="button" class="icon-btn" id="lockNowBtn" title="পিন লক">🔒</button>
       <button type="button" class="icon-btn" id="backupBtn" title="ডেটা ব্যাকআপ">⇩</button>
     </div>
   </header>
 
   <main>
-    <div id="previewBanner" class="preview-banner" style="display:none">
-      <div><strong>🔒 প্রিভিউ মোড (শুধু দেখার জন্য):</strong> সব অপশন ও মেনু দেখতে পারবেন, তবে কোনো তথ্য যোগ বা পরিবর্তন করতে অ্যাকাউন্ট লগইন/তৈরি করতে হবে।</div>
-      <button type="button" class="tiny-btn gold" id="bannerAuthBtn">লগইন / অ্যাকাউন্ট তৈরি</button>
-    </div>
     <section class="view active" id="dashboardView">
       <div class="welcome">
         <div>
@@ -123,9 +109,6 @@
         <button type="button" class="quick" data-go="expensesView"><span>🧾</span>খরচ যোগ</button>
         <button type="button" class="quick" data-go="reportsView"><span>▥</span>রিপোর্ট</button>
       </div>
-      <div class="action-row" style="margin-top:14px">
-        <button type="button" class="secondary" id="shortcutCustomizeBtn">স্ক্যাপলাইন এডিট করুন</button>
-      </div>
 
       <div class="panel">
         <div class="section-head"><h2>সাম্প্রতিক কার্যক্রম</h2></div>
@@ -146,8 +129,6 @@
           <label>প্রারম্ভিক স্টক *<input id="pStock" type="number" min="0" step="any" inputmode="decimal"></label>
           <label>লো-স্টক সতর্কতা সীমা<input id="pLowLimit" type="number" min="0" step="any" value="5" inputmode="decimal"></label>
           <label>একক<input id="pUnit" placeholder="পিস / প্যাকেট / কেজি"></label>
-          <label>ছবি URL (ঐচ্ছিক)<input id="pImageUrl" placeholder="https://..."></label>
-          <label>ছবি আপলোড<input id="pImageFile" type="file" accept="image/*" hidden></label>
         </div>
         <button type="button" class="primary full" id="saveProduct">পণ্য সংরক্ষণ</button>
       </div>
@@ -380,15 +361,6 @@
           <button type="button" class="secondary" id="runBackupNowBtn">এখনই ব্যাকআপ নিন</button>
         </div>
       </div>
-
-      <div class="panel">
-        <h2>প্রিমিয়াম</h2>
-        <label class="check-row">
-          <input type="checkbox" id="premiumToggle">
-          <span>প্রিমিয়াম চালু করুন (সব অপশন খোলা রাখবে)</span>
-        </label>
-        <p class="muted">প্রিমিয়াম চালু হলে কোনো অ্যাকাঊন্ট লগইন বা PIN লক লাগবে না।</p>
-      </div>
     </section>
   </main>
 
@@ -520,38 +492,6 @@
       <div class="dialog-actions">
         <button type="button" class="secondary" id="pinResetLogoutBtn">অ্যাকাউন্ট লগআউট</button>
         <button type="submit" class="primary" id="pinResetSubmitBtn">আনলক করুন</button>
-      </div>
-    </form>
-  </dialog>
-
-  <dialog id="restoreAccountDialog">
-    <form method="dialog" class="dialog-form" id="restoreAccountForm">
-      <div class="dialog-head"><div><p class="eyebrow">ব্যাকআপ পুনরুদ্ধার</p><h2>অ্যাকাউন্ট ও ডেটা ফিরিয়ে আনুন</h2></div><button type="button" class="icon-btn" data-close-dialog="restoreAccountDialog">✕</button></div>
-      <p class="muted" id="restoreAccountHint">ব্যাকআপ ফাইল যাচাই হয়েছে। লগইন ও ডেটা সংরক্ষণের জন্য তথ্য নিশ্চিত করুন।</p>
-      <label>নাম বা প্রতিষ্ঠানের নাম *<input id="restAccName" placeholder="যেমন: রিদান ট্রেডস্"></label>
-      <label>জিমেইল / ইমেইল *<input id="restAccEmail" type="email" placeholder="name@gmail.com"></label>
-      <label>মোবাইল নম্বর (ঐচ্ছিক)<input id="restAccPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
-      <label>অ্যাকাউন্ট পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *<input id="restAccPass" type="password" placeholder="পাসওয়ার্ড দিন"></label>
-      <div class="dialog-error"></div>
-      <button type="submit" class="primary full" id="confirmRestoreAccountBtn">ফিরিয়ে আনুন ও লগইন করুন</button>
-    </form>
-  </dialog>
-
-  <dialog id="shortcutDialog">
-    <form method="dialog" class="dialog-form">
-      <div class="dialog-head"><div><p class="eyebrow">স্ক্যাপলাইন</p><h2>কোন quick action এডিট করবেন?</h2></div><button type="button" class="icon-btn" data-close-dialog="shortcutDialog">✕</button></div>
-      <label>কোন quick action?<select id="shortcutSelect">
-        <option value="products">পণ্য যোগ</option>
-        <option value="sales">বিক্রি / কার্ট</option>
-        <option value="orders">অর্ডার</option>
-        <option value="customers">বাকি জমা</option>
-        <option value="expenses">খরচ যোগ</option>
-        <option value="reports">রিপোর্ট</option>
-      </select></label>
-      <label>নতুন লেবেল<input id="shortcutLabel" type="text"></label>
-      <label>নতুন আইকন (emoji)<input id="shortcutIcon" type="text" maxlength="2"></label>
-      <div class="action-row">
-        <button type="button" class="primary" id="saveShortcutBtn">সেভ করুন</button>
       </div>
     </form>
   </dialog>
