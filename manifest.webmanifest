@@ -1,7 +1,10 @@
 {
+  "id": "./",
   "name": "আমার হিসেব",
   "short_name": "আমার হিসেব",
+  "description": "ব্যবসা, ইনভেন্টরি, বিক্রি, অর্ডার ও বাকি হিসাব ব্যবস্থাপনা",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#091410",
   "theme_color": "#0d221a",
@@ -9,7 +12,8 @@
     {
       "src": "assets/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml"
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
     }
   ]
 }
