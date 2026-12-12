@@ -51,6 +51,7 @@
         <button type="button" class="tab-btn" id="tabRegister">নতুন অ্যাকাউন্ট</button>
       </div>
       <form id="loginForm" novalidate>
+        <div id="existingAccountHint" class="auth-hint" style="display:none"></div>
         <label>ইমেইল বা ফোন<input id="loginId" autocomplete="username" placeholder="owner@example.com বা 017..."></label>
         <label>পাসওয়ার্ড<input id="loginPass" type="password" autocomplete="current-password" placeholder="আপনার পাসওয়ার্ড"></label>
         <button type="submit" class="primary full" id="doLoginBtn">লগইন করুন</button>
@@ -62,6 +63,12 @@
         <label>পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *<input id="regPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড দিন"></label>
         <button type="submit" class="primary full" id="doRegisterBtn">অ্যাকাউন্ট তৈরি ও লগইন</button>
       </form>
+      <div class="auth-divider"><span>অথবা</span></div>
+      <div class="auth-extra">
+        <button type="button" class="secondary full" style="margin-top:0" id="previewModeBtn">অ্যাকাউন্ট ছাড়া শুধু ঘুরে দেখুন (Preview)</button>
+        <button type="button" class="tiny-btn gold" style="padding:10px;font-size:12px" id="authRestoreBtn">ব্যাকআপ (.json) থেকে অ্যাকাউন্ট ফিরিয়ে আনুন</button>
+        <input type="file" id="authRestoreFile" accept="application/json,.json" hidden>
+      </div>
     </div>
   </div>
 
@@ -75,12 +82,17 @@
     </div>
     <div class="top-actions">
       <span id="netState" class="pill">স্ট্যাটাস</span>
+      <button type="button" class="tiny-btn gold" id="previewLoginBtn" style="display:none">লগইন</button>
       <button type="button" class="icon-btn" id="lockNowBtn" title="পিন লক">🔒</button>
       <button type="button" class="icon-btn" id="backupBtn" title="ডেটা ব্যাকআপ">⇩</button>
     </div>
   </header>
 
   <main>
+    <div id="previewBanner" class="preview-banner" style="display:none">
+      <div><strong>🔒 প্রিভিউ মোড (শুধু দেখার জন্য):</strong> সব অপশন ও মেনু দেখতে পারবেন, তবে কোনো তথ্য যোগ বা পরিবর্তন করতে অ্যাকাউন্ট লগইন/তৈরি করতে হবে।</div>
+      <button type="button" class="tiny-btn gold" id="bannerAuthBtn">লগইন / অ্যাকাউন্ট তৈরি</button>
+    </div>
     <section class="view active" id="dashboardView">
       <div class="welcome">
         <div>
@@ -493,6 +505,19 @@
         <button type="button" class="secondary" id="pinResetLogoutBtn">অ্যাকাউন্ট লগআউট</button>
         <button type="submit" class="primary" id="pinResetSubmitBtn">আনলক করুন</button>
       </div>
+    </form>
+  </dialog>
+
+  <dialog id="restoreAccountDialog">
+    <form method="dialog" class="dialog-form" id="restoreAccountForm">
+      <div class="dialog-head"><div><p class="eyebrow">ব্যাকআপ পুনরুদ্ধার</p><h2>অ্যাকাউন্ট ও ডেটা ফিরিয়ে আনুন</h2></div><button type="button" class="icon-btn" data-close-dialog="restoreAccountDialog">✕</button></div>
+      <p class="muted" id="restoreAccountHint">ব্যাকআপ ফাইল যাচাই হয়েছে। লগইন ও ডেটা সংরক্ষণের জন্য তথ্য নিশ্চিত করুন।</p>
+      <label>নাম বা প্রতিষ্ঠানের নাম *<input id="restAccName" placeholder="যেমন: রিদান ট্রেডস্"></label>
+      <label>জিমেইল / ইমেইল *<input id="restAccEmail" type="email" placeholder="name@gmail.com"></label>
+      <label>মোবাইল নম্বর (ঐচ্ছিক)<input id="restAccPhone" type="tel" inputmode="tel" placeholder="01XXXXXXXXX"></label>
+      <label>অ্যাকাউন্ট পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *<input id="restAccPass" type="password" placeholder="পাসওয়ার্ড দিন"></label>
+      <div class="dialog-error"></div>
+      <button type="submit" class="primary full" id="confirmRestoreAccountBtn">ফিরিয়ে আনুন ও লগইন করুন</button>
     </form>
   </dialog>
 

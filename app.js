@@ -3,8 +3,90 @@
 
   const ACCOUNTS_KEY = 'amar-hisheb-accounts-v1';
   const SESSION_KEY = 'amar-hisheb-session-v1';
+  const IDB_NAME = 'amar-hisheb-idb-v1';
+  const IDB_STORE = 'kv';
 
   const memoryStore = new Map();
+  let idbPromise = null;
+
+  function openIdb() {
+    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise((resolve) => {
+      try {
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const idb = req.result;
+          if (!idb.objectStoreNames.contains(IDB_STORE)) {
+            idb.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch {
+        resolve(null);
+      }
+    });
+    return idbPromise;
+  }
+  function idbPut(key, value) {
+    openIdb().then((idb) => {
+      if (!idb) return;
+      try {
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(String(value), key);
+      } catch {
+        // Ignore IDB write failures
+      }
+    });
+  }
+  function idbRemove(key) {
+    openIdb().then((idb) => {
+      if (!idb) return;
+      try {
+        const tx = idb.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(key);
+      } catch {
+        // Ignore IDB delete failures
+      }
+    });
+  }
+  function idbGetAll() {
+    return openIdb().then((idb) => new Promise((resolve) => {
+      if (!idb) return resolve(null);
+      try {
+        const tx = idb.transaction(IDB_STORE, 'readonly');
+        const store = tx.objectStore(IDB_STORE);
+        const out = {};
+        if (typeof store.getAllKeys === 'function' && typeof store.getAll === 'function') {
+          const keysReq = store.getAllKeys();
+          const valsReq = store.getAll();
+          tx.oncomplete = () => {
+            const ks = keysReq.result || [];
+            const vs = valsReq.result || [];
+            ks.forEach((k, i) => { out[k] = vs[i]; });
+            resolve(out);
+          };
+          tx.onerror = () => resolve(null);
+        } else {
+          const curReq = store.openCursor();
+          curReq.onsuccess = () => {
+            const cur = curReq.result;
+            if (cur) {
+              out[cur.key] = cur.value;
+              cur.continue();
+            } else {
+              resolve(out);
+            }
+          };
+          curReq.onerror = () => resolve(null);
+        }
+      } catch {
+        resolve(null);
+      }
+    }));
+  }
+
   function storageGet(key) {
     try {
       return localStorage.getItem(key);
@@ -12,19 +94,21 @@
       return memoryStore.has(key) ? memoryStore.get(key) : null;
     }
   }
-  function storageSet(key, value) {
+  function storageSet(key, value, syncIdb = true) {
     try {
       localStorage.setItem(key, value);
     } catch {
       memoryStore.set(key, String(value));
     }
+    if (syncIdb) idbPut(key, value);
   }
-  function storageRemove(key) {
+  function storageRemove(key, syncIdb = true) {
     try {
       localStorage.removeItem(key);
     } catch {
       memoryStore.delete(key);
     }
+    if (syncIdb) idbRemove(key);
   }
 
   const $ = (id) => document.getElementById(id);
@@ -69,6 +153,8 @@
   let accounts = loadAccounts();
   let currentUserId = loadSession();
   let db = blankData();
+  let guestMode = false;
+  let pendingAuthRestore = null;
   let saleCart = [];
   let orderDraft = [];
   let activeOrder = null;
@@ -238,11 +324,13 @@
     }, 2600);
   }
 
-  function askConfirm(title, message) {
+  function askConfirm(title, message, opts = {}) {
     return new Promise((resolve) => {
       const dlg = $('confirmDialog');
       $('confirmDialogTitle').textContent = title || 'নিশ্চিত করুন';
       $('confirmDialogMessage').textContent = message || '';
+      $('confirmOkBtn').textContent = opts.okText || 'নিশ্চিত';
+      $('confirmCancelBtn').textContent = opts.cancelText || 'বাতিল';
       let settled = false;
 
       function finish(result) {
@@ -252,6 +340,8 @@
         $('confirmCancelBtn').removeEventListener('click', onCancel);
         $('confirmCancelX').removeEventListener('click', onCancel);
         dlg.removeEventListener('close', onClose);
+        $('confirmOkBtn').textContent = 'নিশ্চিত';
+        $('confirmCancelBtn').textContent = 'বাতিল';
         closeDialog('confirmDialog');
         resolve(result);
       }
@@ -296,11 +386,70 @@
   }
   refreshDateLabels();
 
-  /* -------- Account & Auth -------- */
+  /* -------- Account, Auth & Read-Only Preview Mode -------- */
   function getCurrentAccount() {
     return accounts.find((a) => a.id === currentUserId) || null;
   }
+  function isPreviewMode() {
+    return !currentUserId || !getCurrentAccount();
+  }
+  function updatePreviewModeUI() {
+    const preview = isPreviewMode();
+    if (document.body && document.body.classList) {
+      document.body.classList.toggle('preview-mode', preview);
+    }
+    if ($('previewBanner')) $('previewBanner').style.display = preview ? 'flex' : 'none';
+    if ($('previewLoginBtn')) $('previewLoginBtn').style.display = preview ? 'inline-block' : 'none';
+    if ($('switchAccountBtn')) {
+      $('switchAccountBtn').textContent = preview ? 'লগইন / নতুন অ্যাকাউন্ট তৈরি করুন' : 'অ্যাকাউন্ট পরিবর্তন / লগআউট';
+    }
+  }
+  async function requireAccount(actionLabel = 'এই কাজটি') {
+    if (!isPreviewMode()) return true;
+    if ($('confirmDialog')?.open) return false;
+    const goAuth = await askConfirm(
+      'অ্যাকাউন্ট প্রয়োজন',
+      `${actionLabel} করতে হলে আগে লগইন বা নতুন অ্যাকাউন্ট তৈরি করতে হবে। অ্যাকাউন্ট ছাড়া শুধু অপশনগুলো দেখা যায়।`,
+      { okText: 'লগইন / অ্যাকাউন্ট তৈরি', cancelText: 'শুধু দেখি' }
+    );
+    if (goAuth) {
+      guestMode = false;
+      showAuth(true);
+    }
+    return false;
+  }
+  function renderExistingAccountHint() {
+    const hintEl = $('existingAccountHint');
+    if (!hintEl) return;
+    if (!accounts.length) {
+      hintEl.style.display = 'none';
+      hintEl.innerHTML = '';
+      return;
+    }
+    const first = accounts[0];
+    hintEl.style.display = 'block';
+    hintEl.innerHTML = `এই ডিভাইসে <strong>${accounts.length.toLocaleString('bn-BD')}টি</strong> অ্যাকাউন্ট সেভ আছে (${esc(first.name)} · ${esc(first.email)})। বারবার নতুন অ্যাকাউন্ট না খুলে সরাসরি লগইন করুন। <button type="button" class="link-btn" id="quickFillEmailBtn" style="padding:0 4px">ইমেইল বসান</button>`;
+    const fillBtn = $('quickFillEmailBtn');
+    if (fillBtn) {
+      fillBtn.addEventListener('click', () => {
+        $('loginId').value = first.email || first.phone || '';
+        $('loginPass').value = '';
+      });
+    }
+  }
+  function showAuthTab(tab) {
+    const isReg = tab === 'register';
+    $('tabLogin').classList.toggle('active', !isReg);
+    $('tabRegister').classList.toggle('active', isReg);
+    $('loginForm').style.display = isReg ? 'none' : 'block';
+    $('registerForm').style.display = isReg ? 'block' : 'none';
+    $('authHeading').textContent = isReg ? 'নতুন অ্যাকাউন্ট তৈরি করুন' : 'অ্যাকাউন্টে লগইন করুন';
+  }
   function showAuth(show) {
+    if (show) {
+      renderExistingAccountHint();
+      showAuthTab('login');
+    }
     $('authScreen').style.display = show ? 'flex' : 'none';
   }
   function clearAuthForms() {
@@ -308,20 +457,8 @@
       if ($(idName)) $(idName).value = '';
     });
   }
-  $('tabLogin').addEventListener('click', () => {
-    $('tabLogin').classList.add('active');
-    $('tabRegister').classList.remove('active');
-    $('loginForm').style.display = 'block';
-    $('registerForm').style.display = 'none';
-    $('authHeading').textContent = 'অ্যাকাউন্টে লগইন করুন';
-  });
-  $('tabRegister').addEventListener('click', () => {
-    $('tabRegister').classList.add('active');
-    $('tabLogin').classList.remove('active');
-    $('registerForm').style.display = 'block';
-    $('loginForm').style.display = 'none';
-    $('authHeading').textContent = 'নতুন অ্যাকাউন্ট তৈরি করুন';
-  });
+  $('tabLogin').addEventListener('click', () => showAuthTab('login'));
+  $('tabRegister').addEventListener('click', () => showAuthTab('register'));
 
   $('registerForm').addEventListener('submit', (e) => {
     e.preventDefault();
@@ -344,6 +481,7 @@
     const acc = { id: id(), name, email, phone, pass };
     accounts.push(acc);
     saveAccounts();
+    guestMode = false;
     currentUserId = acc.id;
     setSession(acc.id);
     db = blankData();
@@ -368,6 +506,7 @@
       return (matchEmail || matchPhone) && a.pass === pass;
     });
     if (!acc) return toast('জিমেইল/ফোন বা পাসওয়ার্ড সঠিক নয়');
+    guestMode = false;
     currentUserId = acc.id;
     setSession(acc.id);
     db = loadUserDb(acc.id);
@@ -378,7 +517,106 @@
     toast('স্বাগতম, ' + acc.name);
   });
 
+  $('previewModeBtn').addEventListener('click', () => {
+    guestMode = true;
+    currentUserId = '';
+    db = blankData();
+    saleCart = [];
+    orderDraft = [];
+    showPinLock(false);
+    showAuth(false);
+    nav('dashboardView');
+    initPreviewUI();
+    toast('প্রিভিউ মোড চালু হয়েছে — শুধু অপশনগুলো দেখতে পারবেন');
+  });
+  $('bannerAuthBtn').addEventListener('click', () => {
+    guestMode = false;
+    showAuth(true);
+  });
+  $('previewLoginBtn').addEventListener('click', () => {
+    guestMode = false;
+    showAuth(true);
+  });
+
+  $('authRestoreBtn').addEventListener('click', () => $('authRestoreFile').click());
+  $('authRestoreFile').addEventListener('change', async (e) => {
+    const f = e.target.files[0];
+    e.target.value = '';
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      const incoming = parsed && typeof parsed === 'object' ? (parsed.data || parsed) : null;
+      const looksValid = incoming && typeof incoming === 'object' && (
+        Array.isArray(incoming.products) ||
+        Array.isArray(incoming.customers) ||
+        Array.isArray(incoming.sales) ||
+        Array.isArray(incoming.orders) ||
+        Array.isArray(incoming.expenses)
+      );
+      if (!looksValid) return toast('ব্যাকআপ ফাইলটি সঠিক নয়');
+      const meta = parsed.account && typeof parsed.account === 'object' ? parsed.account : null;
+      pendingAuthRestore = { incomingDb: incoming, accountMeta: meta };
+      $('restAccName').value = meta?.name || '';
+      $('restAccEmail').value = meta?.email || parsed.targetGmail || '';
+      $('restAccPhone').value = meta?.phone || '';
+      $('restAccPass').value = '';
+      const existingEmail = ($('restAccEmail').value || '').trim().toLowerCase();
+      const exists = existingEmail && accounts.some((a) => a.email === existingEmail);
+      $('restoreAccountHint').textContent = exists
+        ? 'এই ইমেইলের অ্যাকাউন্ট আগে থেকেই আছে। ডেটা ফিরিয়ে আনতে আপনার পাসওয়ার্ড দিন।'
+        : 'ব্যাকআপ ফাইল যাচাই হয়েছে। লগইনের জন্য একটি পাসওয়ার্ড সেট করুন।';
+      openDialog('restoreAccountDialog');
+    } catch {
+      toast('ব্যাকআপ ফাইলটি সঠিক নয়');
+    }
+  });
+  $('restoreAccountForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!pendingAuthRestore) return closeDialog('restoreAccountDialog');
+    const name = $('restAccName').value.trim();
+    const email = $('restAccEmail').value.trim().toLowerCase();
+    const phone = normalizePhone($('restAccPhone').value);
+    const pass = $('restAccPass').value;
+    if (!name || !email || pass.length < 4) {
+      return toast('নাম, জিমেইল এবং অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন');
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return toast('সঠিক ইমেইল ঠিকানা দিন');
+    }
+    let targetAcc = accounts.find((a) => a.email === email);
+    if (targetAcc) {
+      if (targetAcc.pass !== pass) {
+        return toast('এই ইমেইলের আগের অ্যাকাউন্টের পাসওয়ার্ড সঠিক নয়');
+      }
+      targetAcc.name = name;
+      if (phone) targetAcc.phone = phone;
+      saveAccounts();
+    } else {
+      if (phone && accounts.some((a) => normalizePhone(a.phone) === phone)) {
+        return toast('এই মোবাইল নম্বর দিয়ে আগে থেকেই অ্যাকাউন্ট আছে');
+      }
+      targetAcc = { id: id(), name, email, phone, pass };
+      accounts.push(targetAcc);
+      saveAccounts();
+    }
+    guestMode = false;
+    currentUserId = targetAcc.id;
+    setSession(targetAcc.id);
+    db = normalizeDb(pendingAuthRestore.incomingDb);
+    saleCart = [];
+    orderDraft = [];
+    pendingAuthRestore = null;
+    save(true);
+    closeDialog('restoreAccountDialog');
+    clearAuthForms();
+    showAuth(false);
+    nav('dashboardView');
+    initSessionUI();
+    toast('ব্যাকআপ থেকে অ্যাকাউন্ট ও ডেটা ফিরিয়ে আনা হয়েছে');
+  });
+
   function logoutToAuth() {
+    guestMode = false;
     currentUserId = '';
     setSession('');
     db = blankData();
@@ -396,7 +634,14 @@
     showAuth(true);
   }
 
-  $('switchAccountBtn').addEventListener('click', logoutToAuth);
+  $('switchAccountBtn').addEventListener('click', () => {
+    if (isPreviewMode()) {
+      guestMode = false;
+      showAuth(true);
+      return;
+    }
+    logoutToAuth();
+  });
 
   /* -------- bKash-style PIN Lock -------- */
   function showPinLock(show) {
@@ -482,19 +727,22 @@
     toast('সিকিউরিটি পিন রিসেট হয়েছে ও অ্যাপ আনলক হয়েছে');
   });
 
-  $('lockNowBtn').addEventListener('click', () => {
+  $('lockNowBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('পিন লক ব্যবহার'))) return;
     if (!db.security.pinEnabled || !/^\d{4}$/.test(db.security.pinCode)) {
       return toast('আগে সেটিংস থেকে ৪ সংখ্যার পিন চালু করুন');
     }
     showPinLock(true);
   });
-  $('lockAppNowSettingsBtn').addEventListener('click', () => {
+  $('lockAppNowSettingsBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('পিন লক ব্যবহার'))) return;
     if (!db.security.pinEnabled || !/^\d{4}$/.test(db.security.pinCode)) {
       return toast('আগে ৪-সংখ্যার পিন সেভ করুন');
     }
     showPinLock(true);
   });
-  $('savePinBtn').addEventListener('click', () => {
+  $('savePinBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('পিন সেভ'))) return;
     const p1 = $('newPinInput').value.trim();
     const p2 = $('confirmPinInput').value.trim();
     const enabled = $('pinEnabledToggle').checked;
@@ -592,7 +840,19 @@
       banner.textContent = `⏰ অটো-ব্যাকআপ সময়: ${scheduledHHMM} · জিমেইল: ${cfg.gmail || 'সেট করা হয়নি'} · সর্বশেষ ব্যাকআপ: ${cfg.lastAutoBackupDate || 'এখনো হয়নি'}`;
     }
   }
-  $('saveBackupConfigBtn').addEventListener('click', () => {
+  ['pinEnabledToggle', 'autoBackupEnabled', 'wifiOnlyBackup'].forEach((idName) => {
+    const el = $(idName);
+    if (!el) return;
+    el.addEventListener('change', async () => {
+      if (isPreviewMode()) {
+        el.checked = idName === 'wifiOnlyBackup';
+        await requireAccount('সেটিংস পরিবর্তন');
+      }
+    });
+  });
+
+  $('saveBackupConfigBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('ব্যাকআপ সেটিংস সংরক্ষণ'))) return;
     const gmail = $('backupGmailInput').value.trim();
     if (gmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(gmail)) {
       return toast('সঠিক জিমেইল অ্যাড্রেস দিন');
@@ -605,15 +865,18 @@
     checkScheduledAutoBackup();
     toast('ব্যাকআপ শিডিউল সংরক্ষিত হয়েছে');
   });
-  $('runBackupNowBtn').addEventListener('click', () => {
+  $('runBackupNowBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
     triggerBackup('ম্যানুয়াল ব্যাকআপ', true, false);
     toast('ব্যাকআপ ফাইল ডাউনলোড হয়েছে');
   });
-  $('backupBtn').addEventListener('click', () => {
+  $('backupBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
     triggerBackup('টপবার ব্যাকআপ', true, false);
     toast('ব্যাকআপ ডাউনলোড শুরু হয়েছে');
   });
-  $('exportReportBackupBtn').addEventListener('click', () => {
+  $('exportReportBackupBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
     triggerBackup('রিপোর্ট ব্যাকআপ', true, false);
     toast('ব্যাকআপ ডাউনলোড শুরু হয়েছে');
   });
@@ -758,7 +1021,8 @@
     }
   });
 
-  $('addSaleCartItem').addEventListener('click', () => {
+  $('addSaleCartItem').addEventListener('click', async () => {
+    if (!(await requireAccount('বিলে পণ্য যোগ'))) return;
     const p = db.products.find((x) => x.id === $('saleProduct').value);
     const qty = +$('saleQty').value;
     const price = +$('salePrice').value;
@@ -814,7 +1078,8 @@
     $('salePaid').dataset.auto = '0';
   });
 
-  $('saveSale').addEventListener('click', () => {
+  $('saveSale').addEventListener('click', async () => {
+    if (!(await requireAccount('বিক্রি বা অর্ডার সংরক্ষণ'))) return;
     const items = getEffectiveSaleItems();
     if (!items.length) return toast('অন্তত একটি পণ্য নির্বাচন বা বিলে যোগ করুন');
     const mode = $('saleMode').value;
@@ -923,7 +1188,18 @@
   /* -------- Render & Filters -------- */
   function renderSettingsInputs() {
     const acc = getCurrentAccount();
-    $('currentAccountInfo').textContent = acc ? `লগইনকৃত অ্যাকাউন্ট: ${acc.name} (${acc.email})` : 'অ্যাকাউন্ট পাওয়া যায়নি';
+    if (!acc) {
+      $('currentAccountInfo').textContent = 'আপনি এখন প্রিভিউ মোডে আছেন। কোনো কিছু সংরক্ষণ বা পরিবর্তন করতে লগইন/অ্যাকাউন্ট তৈরি করুন।';
+      $('pinEnabledToggle').checked = false;
+      $('pinStatusHint').textContent = 'সিকিউরিটি পিন চালু করতে আগে অ্যাকাউন্ট লগইন করুন।';
+      $('autoBackupEnabled').checked = false;
+      $('backupGmailInput').value = '';
+      $('backupTimeInput').value = '07:00';
+      $('wifiOnlyBackup').checked = true;
+      $('backupStatusText').textContent = 'ব্যাকআপ সুবিধা ব্যবহার করতে অ্যাকাউন্ট লগইন করুন।';
+      return;
+    }
+    $('currentAccountInfo').textContent = `লগইনকৃত অ্যাকাউন্ট: ${acc.name} (${acc.email})`;
     $('pinEnabledToggle').checked = Boolean(db.security.pinEnabled);
     $('pinStatusHint').textContent = /^\d{4}$/.test(db.security.pinCode)
       ? (db.security.pinEnabled ? 'বর্তমান অবস্থা: পিন লক চালু আছে।' : 'বর্তমান অবস্থা: পিন সংরক্ষিত আছে (লক বন্ধ)।')
@@ -945,8 +1221,10 @@
 
   function render() {
     refreshDateLabels();
+    updatePreviewModeUI();
     const acc = getCurrentAccount();
-    $('accountBadge').textContent = acc ? `${acc.name} · ব্যবসা হিসেব` : 'ব্যবসা পরিচালনা';
+    $('accountBadge').textContent = acc ? `${acc.name} · ব্যবসা হিসেব` : 'প্রিভিউ মোড · লগইন প্রয়োজন';
+    if (!acc && $('autoBackupBanner')) $('autoBackupBanner').style.display = 'none';
     updateNetworkBadge();
 
     const today = dateNow();
@@ -1107,7 +1385,8 @@
   });
 
   /* -------- Products -------- */
-  $('saveProduct').addEventListener('click', () => {
+  $('saveProduct').addEventListener('click', async () => {
+    if (!(await requireAccount('পণ্য যোগ'))) return;
     const name = $('pName').value.trim();
     const cost = +$('pCost').value;
     const price = +$('pPrice').value;
@@ -1145,6 +1424,7 @@
   $('productList').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
+    if (!(await requireAccount('পণ্য পরিবর্তন বা মুছুন'))) return;
     const pid = btn.dataset.id;
     const p = db.products.find((x) => x.id === pid);
     if (!p) return;
@@ -1182,8 +1462,9 @@
     }
   });
 
-  $('stockDialogForm').addEventListener('submit', (e) => {
+  $('stockDialogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isPreviewMode()) { closeDialog('stockDialog'); await requireAccount('স্টক সমন্বয়'); return; }
     const p = db.products.find((x) => x.id === stockProductId);
     if (!p) return closeDialog('stockDialog');
     const raw = $('stockNewInput').value.trim();
@@ -1198,8 +1479,9 @@
     toast('স্টক আপডেট হয়েছে');
   });
 
-  $('productEditDialogForm').addEventListener('submit', (e) => {
+  $('productEditDialogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isPreviewMode()) { closeDialog('productEditDialog'); await requireAccount('পণ্যের তথ্য পরিবর্তন'); return; }
     const p = db.products.find((x) => x.id === editProductId);
     if (!p) return closeDialog('productEditDialog');
     const name = $('editPName').value.trim();
@@ -1227,7 +1509,8 @@
   });
 
   /* -------- Customers & Due Collection -------- */
-  $('saveCustomer').addEventListener('click', () => {
+  $('saveCustomer').addEventListener('click', async () => {
+    if (!(await requireAccount('ক্রেতা যোগ'))) return;
     const name = $('cName').value.trim();
     if (!name) return toast('দোকান / ক্রেতার নাম লিখুন');
     db.customers.push({
@@ -1288,9 +1571,10 @@
       </div>`;
   }
 
-  $('customerList').addEventListener('click', (e) => {
+  $('customerList').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
+    if (!(await requireAccount('ক্রেতার তথ্য পরিচালনা'))) return;
     const cid = btn.dataset.id;
     const action = btn.dataset.action;
     if (action === 'open-due') openDueModal(cid);
@@ -1310,8 +1594,9 @@
     $('dueCollectNote').value = '';
     openDialog('dueDialog');
   }
-  $('dueDialogForm').addEventListener('submit', (e) => {
+  $('dueDialogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isPreviewMode()) { closeDialog('dueDialog'); await requireAccount('বাকি জমা'); return; }
     const c = db.customers.find((x) => x.id === dueCustomer);
     if (!c) return closeDialog('dueDialog');
     const due = getCustomerDue(c);
@@ -1375,8 +1660,9 @@
     const p = db.products.find((x) => x.id === $('cpProduct').value);
     $('cpPrice').value = existing !== null ? existing : (p ? p.price : '');
   });
-  $('priceDialogForm').addEventListener('submit', (e) => {
+  $('priceDialogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isPreviewMode()) { closeDialog('priceDialog'); await requireAccount('কাস্টম দাম সেভ'); return; }
     if (!priceCustomer) return;
     const pid = $('cpProduct').value;
     const price = +$('cpPrice').value;
@@ -1452,8 +1738,9 @@
     $('reportDetails').value = '';
     openDialog('levelDialog');
   }
-  $('levelDialogForm').addEventListener('submit', (e) => {
+  $('levelDialogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isPreviewMode()) { closeDialog('levelDialog'); await requireAccount('রিপোর্ট সংরক্ষণ'); return; }
     const c = db.customers.find((x) => x.id === activeCustomer);
     if (!c) return closeDialog('levelDialog');
     const details = $('reportDetails').value.trim();
@@ -1493,7 +1780,8 @@
   $('orderTier').addEventListener('change', updateOrderPriceAutofill);
   $('orderProduct').addEventListener('change', updateOrderPriceAutofill);
 
-  $('addOrderItem').addEventListener('click', () => {
+  $('addOrderItem').addEventListener('click', async () => {
+    if (!(await requireAccount('অর্ডারে পণ্য যোগ'))) return;
     const p = db.products.find((x) => x.id === $('orderProduct').value);
     const qty = +$('orderQty').value;
     const price = +$('orderPrice').value;
@@ -1534,7 +1822,8 @@
     }
   });
 
-  $('saveOrder').addEventListener('click', () => {
+  $('saveOrder').addEventListener('click', async () => {
+    if (!(await requireAccount('অর্ডার তৈরি'))) return;
     if (!orderDraft.length) return toast('অর্ডারে অন্তত একটি পণ্য যোগ করুন');
     const c = db.customers.find((x) => x.id === $('orderCustomer').value);
     let customerId = c?.id || null;
@@ -1621,6 +1910,7 @@
   $('orderList').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action]');
     if (!btn) return;
+    if (!(await requireAccount('অর্ডার পরিচালনা'))) return;
     const oid = btn.dataset.id;
     const action = btn.dataset.action;
     if (action === 'open-accept') openAccept(oid);
@@ -1710,8 +2000,9 @@
     }
   });
 
-  $('acceptDialogForm').addEventListener('submit', (e) => {
+  $('acceptDialogForm').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (isPreviewMode()) { closeDialog('acceptDialog'); await requireAccount('অর্ডার গ্রহণ'); return; }
     const o = db.orders.find((x) => x.id === activeOrder);
     if (!o) return closeDialog('acceptDialog');
     const accepted = [];
@@ -1790,7 +2081,8 @@
   });
 
   /* -------- Expenses & Restore -------- */
-  $('saveExpense').addEventListener('click', () => {
+  $('saveExpense').addEventListener('click', async () => {
+    if (!(await requireAccount('খরচ যোগ'))) return;
     const amount = +$('expenseAmount').value;
     if (!Number.isFinite(amount) || amount <= 0) return toast('সঠিক খরচের পরিমাণ দিন');
     db.expenses.push({
@@ -1811,6 +2103,7 @@
   $('expenseList').addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-action="delete-expense"]');
     if (!btn) return;
+    if (!(await requireAccount('খরচ মুছুন'))) return;
     const eid = btn.dataset.id;
     const exp = db.expenses.find((x) => x.id === eid);
     if (!exp) return;
@@ -1822,7 +2115,10 @@
     toast('খরচ মুছে ফেলা হয়েছে');
   });
 
-  $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
+  $('restoreBtn').addEventListener('click', async () => {
+    if (!(await requireAccount('ব্যাকআপ ইমপোর্ট'))) return;
+    $('restoreFile').click();
+  });
   $('restoreFile').addEventListener('change', async (e) => {
     const f = e.target.files[0];
     e.target.value = '';
@@ -1851,7 +2147,19 @@
     }
   });
 
+  function initPreviewUI() {
+    $('salePaid').dataset.auto = '1';
+    render();
+    updateSaleModeUI();
+    updateCustomerVisibility();
+    updateOrderCustomerVisibility();
+    drawSaleCart();
+    updateNetworkBadge();
+    showPinLock(false);
+  }
+
   function initSessionUI() {
+    guestMode = false;
     $('salePaid').dataset.auto = '1';
     render();
     updateSaleModeUI();
@@ -1866,6 +2174,43 @@
     }
   }
 
+  async function hydrateFromIdb() {
+    const entries = await idbGetAll();
+    if (!entries || typeof entries !== 'object') return;
+    const restoredKeys = new Set();
+    for (const [k, v] of Object.entries(entries)) {
+      if ((k === ACCOUNTS_KEY || k === SESSION_KEY || k.startsWith('amar-hisheb-user-data-')) && v != null) {
+        const cur = storageGet(k);
+        if (!cur || (k === ACCOUNTS_KEY && cur === '[]')) {
+          storageSet(k, v, false);
+          restoredKeys.add(k);
+        }
+      }
+    }
+    if (!restoredKeys.size) return;
+    const latestAccounts = loadAccounts();
+    const latestSession = loadSession();
+    if (latestAccounts.length && !accounts.length) {
+      accounts = latestAccounts;
+      renderExistingAccountHint();
+    }
+    if (!currentUserId && !guestMode && latestSession) {
+      const matched = accounts.find((a) => a.id === latestSession);
+      if (matched) {
+        currentUserId = latestSession;
+        db = loadUserDb(currentUserId);
+        showAuth(false);
+        initSessionUI();
+        toast('সংরক্ষিত অ্যাকাউন্ট স্বয়ংক্রিয়ভাবে চালু হয়েছে');
+        return;
+      }
+    }
+    if (currentUserId && restoredKeys.has(userStorageKey(currentUserId))) {
+      db = loadUserDb(currentUserId);
+      initSessionUI();
+    }
+  }
+
   window.addEventListener('online', checkScheduledAutoBackup);
   window.addEventListener('offline', updateNetworkBadge);
   setInterval(checkScheduledAutoBackup, 30000);
@@ -1875,10 +2220,12 @@
   }
 
   if (!currentUserId || !getCurrentAccount()) {
+    updatePreviewModeUI();
     showAuth(true);
   } else {
     db = loadUserDb(currentUserId);
     showAuth(false);
     initSessionUI();
   }
+  hydrateFromIdb();
 })();
