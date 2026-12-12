@@ -1,13 +1,13 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 07
+Update Serial: 08
 Date: 2026-12-12
-Cache version: amar-hisheb-cache-v7
+Cache version: amar-hisheb-cache-v8
 
-এই update-এ যা ঠিক করা হয়েছে:
-1. UI color theme: Dark Purple + Cream Blue + White (সব panel/card/input/button/nav নতুন রঙে)
-2. Toast/popup অবস্থান ফিক্স: popover সরানো হয়েছে, এখন স্ক্রিনের নিচে মাঝখানে ঠিকভাবে দেখায় (আগে উপরে-বামে স্ক্রিনের বাইরে যেত)
-3. Google সাইন-ইন বাটন লগইন স্ক্রিনের একদম উপরে আনা হয়েছে (ফর্মের নিচে নয়)
-4. Settings → Google সাইন-ইন থেকে নিজের Google Client ID দেওয়া যাবে; Client ID দিলেই Google বাটন সরাসরি সাইন-ইন করবে
-5. Service Worker cache v7 — পুরনো cached version আটকে থাকবে না
+এই update-এ যা আছে:
+1. Customize Shortcut: Home-এর বাটন "স্ক্যাপলাইন এডিট করুন" সরিয়ে নাম দেওয়া হয়েছে "Customize Shortcut" — একই বাটন Settings-এও আছে
+2. নিচের Bottom Nav হালকা করা হয়েছে: default-এ শুধু Home, পণ্য, বিক্রি, অর্ডার, আরও (Settings) দেখাবে। Customers/খরচ/রিপোর্ট এখন Home-এর দ্রুত কাজ + Settings → দ্রুত শর্টকাটে আছে। Customize Shortcut থেকে ব্যবহারকারী নিজে বেছে নিতে পারবেন কোন বাটন নিচে দেখাবে, কোন Home shortcut দেখাবে, আর label/icon বদলাতে পারবেন (সব স্থায়ীভাবে সেভ হয়)
+3. Settings compact: panel-এর padding/margin কমানো, Google Client ID-এর লম্বা নির্দেশনা details-এর ভিতরে রাখা
+4. Security: দুর্বল PIN (1234, 0000, 1111, 1212, ধারাবাহিক সংখ্যা) নেওয়া হবে না। ভুল PIN ৫ বার দিলে পাসওয়ার্ড দিয়ে আনলক করতে হবে, বাকি চেষ্টার সংখ্যা দেখাবে
+5. Theme: Settings → থিম থেকে Light Theme (আগেরটা) / Dark Theme বেছে নেওয়া যাবে, পছন্দ মনে রাখা হয়
 
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (আগের ফাইলগুলো replace করুন), তারপর ব্রাউজারে একবার hard refresh করুন।
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর ব্রাউজারে hard refresh করুন।

@@ -167,6 +167,7 @@
   let editProductId = null;
   let stockProductId = null;
   let pinBuffer = '';
+  let pinAttempts = 0;
   let toastTimer = null;
 
   function loadAccounts() {
@@ -361,12 +362,83 @@
     b.addEventListener('click', () => nav(b.dataset.go));
   });
 
-  /* -------- Shortcut customization -------- */
-  const shortcutBtn = $('shortcutCustomizeBtn');
-  if (shortcutBtn) {
-    shortcutBtn.addEventListener('click', () => {
+  /* -------- Customize Shortcut (Home quick actions + Bottom Nav) -------- */
+  const QUICK_CUSTOM_KEY = 'amar-hisheb-quick-custom-v1';
+  const QUICK_HIDDEN_KEY = 'amar-hisheb-quick-hidden-v1';
+  const NAV_HIDDEN_KEY = 'amar-hisheb-nav-hidden-v1';
+  const DEFAULT_NAV_HIDDEN = ['customersView', 'expensesView', 'reportsView'];
+  function readJsonPref(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch { return fallback; }
+  }
+  function writeJsonPref(key, val) {
+    try { localStorage.setItem(key, JSON.stringify(val)); } catch { /* ignore */ }
+  }
+  function getHiddenNavViews() {
+    const saved = readJsonPref(NAV_HIDDEN_KEY, null);
+    return Array.isArray(saved) ? saved : DEFAULT_NAV_HIDDEN.slice();
+  }
+  function applyShortcutPrefs() {
+    const custom = readJsonPref(QUICK_CUSTOM_KEY, {});
+    document.querySelectorAll('.quick').forEach((b) => {
+      const c = custom[b.dataset.go];
+      if (c) b.innerHTML = `<span>${esc(c.icon || '＋')}</span>${esc(c.label || '')}`;
+    });
+    const quickHidden = readJsonPref(QUICK_HIDDEN_KEY, []);
+    document.querySelectorAll('.quick').forEach((b) => {
+      b.classList.toggle('quick-hidden', Array.isArray(quickHidden) && quickHidden.includes(b.dataset.go));
+    });
+    const navHidden = getHiddenNavViews();
+    document.querySelectorAll('.nav-item').forEach((b) => {
+      const always = b.dataset.view === 'dashboardView' || b.dataset.view === 'settingsView';
+      b.classList.toggle('nav-hidden', !always && navHidden.includes(b.dataset.view));
+    });
+  }
+  applyShortcutPrefs();
+
+  function buildVisibilityLists() {
+    const quickList = $('quickVisibleList');
+    const navList = $('bottomNavVisibleList');
+    if (quickList) {
+      const hidden = readJsonPref(QUICK_HIDDEN_KEY, []);
+      quickList.innerHTML = '';
+      document.querySelectorAll('.quick').forEach((b) => {
+        const label = document.createElement('label');
+        label.className = 'check-row';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.dataset.quickVisible = b.dataset.go;
+        cb.checked = !(Array.isArray(hidden) && hidden.includes(b.dataset.go));
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + b.textContent.trim()));
+        quickList.appendChild(label);
+      });
+    }
+    if (navList) {
+      const hidden = getHiddenNavViews();
+      navList.innerHTML = '';
+      document.querySelectorAll('.nav-item').forEach((b) => {
+        const label = document.createElement('label');
+        label.className = 'check-row';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.dataset.navVisible = b.dataset.view;
+        cb.checked = !hidden.includes(b.dataset.view);
+        if (b.dataset.view === 'dashboardView' || b.dataset.view === 'settingsView') cb.disabled = true;
+        label.appendChild(cb);
+        label.appendChild(document.createTextNode(' ' + b.textContent.trim()));
+        navList.appendChild(label);
+      });
+    }
+  }
+
+  document.querySelectorAll('.open-shortcut-customize').forEach((btn) => {
+    btn.addEventListener('click', () => {
       const dlg = $('shortcutDialog');
       if (!dlg) return;
+      buildVisibilityLists();
       const select = $('shortcutSelect');
       select.innerHTML = '';
       document.querySelectorAll('.quick').forEach((b) => {
@@ -378,33 +450,44 @@
       if (select.options.length) select.selectedIndex = 0;
       const updateFields = () => {
         const val = select.value;
-        const btn = document.querySelector(`.quick[data-go="${val}"]`);
-        if (btn) {
-          $('shortcutLabel').value = btn.textContent.trim();
-          const span = btn.querySelector('span');
+        const qbtn = document.querySelector(`.quick[data-go="${val}"]`);
+        if (qbtn) {
+          $('shortcutLabel').value = qbtn.textContent.trim();
+          const span = qbtn.querySelector('span');
           $('shortcutIcon').value = span ? span.textContent : '';
         }
       };
-      select.addEventListener('change', updateFields);
+      select.onchange = updateFields;
       updateFields();
       dlg.showModal();
     });
-  }
+  });
   const saveShortcutBtn = $('saveShortcutBtn');
   if (saveShortcutBtn) {
     saveShortcutBtn.addEventListener('click', () => {
       const select = $('shortcutSelect');
-      const label = $('shortcutLabel').value.trim();
-      const icon = $('shortcutIcon').value.trim();
-      const go = select.value;
-      const btn = document.querySelector(`.quick[data-go="${go}"]`);
-      if (btn) {
-        const span = btn.querySelector('span');
-        if (span) span.textContent = icon || span.textContent;
-        btn.innerHTML = `<span>${icon || '＋'}</span>${label}`;
+      const label = ($('shortcutLabel')?.value || '').trim();
+      const icon = ($('shortcutIcon')?.value || '').trim();
+      const go = select?.value;
+      if (go && label) {
+        const custom = readJsonPref(QUICK_CUSTOM_KEY, {});
+        custom[go] = { label, icon: icon || '＋' };
+        writeJsonPref(QUICK_CUSTOM_KEY, custom);
       }
+      const quickHidden = [];
+      document.querySelectorAll('[data-quick-visible]').forEach((cb) => {
+        if (!cb.checked) quickHidden.push(cb.dataset.quickVisible);
+      });
+      writeJsonPref(QUICK_HIDDEN_KEY, quickHidden);
+      const navHidden = [];
+      document.querySelectorAll('[data-nav-visible]').forEach((cb) => {
+        if (!cb.checked) navHidden.push(cb.dataset.navVisible);
+      });
+      writeJsonPref(NAV_HIDDEN_KEY, navHidden);
+      applyShortcutPrefs();
       const dlg = $('shortcutDialog');
       if (dlg && dlg.open) dlg.close();
+      toast('Shortcut কাস্টমাইজ সংরক্ষিত হয়েছে');
     });
   }
 
@@ -773,14 +856,28 @@
     $('pinError').textContent = '';
     if (pinBuffer.length === 4) {
       if (pinBuffer === db.security.pinCode) {
+        pinAttempts = 0;
         showPinLock(false);
         toast('পিন যাচাই সফল');
       } else {
-        $('pinError').textContent = 'ভুল পিন! আবার চেষ্টা করুন';
-        setTimeout(() => {
-          pinBuffer = '';
-          updatePinDots();
-        }, 260);
+        pinAttempts += 1;
+        if (pinAttempts >= 5) {
+          $('pinError').textContent = '৫ বার ভুল PIN হয়েছে — পাসওয়ার্ড দিয়ে আনলক করুন';
+          setTimeout(() => {
+            pinBuffer = '';
+            updatePinDots();
+            pinAttempts = 0;
+            $('pinResetPass').value = '';
+            openDialog('pinResetDialog');
+          }, 450);
+        } else {
+          const remaining = 5 - pinAttempts;
+          $('pinError').textContent = 'ভুল পিন! আর ' + remaining + ' বার চেষ্টা করতে পারবেন';
+          setTimeout(() => {
+            pinBuffer = '';
+            updatePinDots();
+          }, 260);
+        }
       }
     }
   }
@@ -831,6 +928,7 @@
     if (pass !== acc.pass) return toast('অ্যাকাউন্টের পাসওয়ার্ড সঠিক নয়');
     db.security.pinEnabled = false;
     db.security.pinCode = '';
+    pinAttempts = 0;
     save();
     closeDialog('pinResetDialog');
     showPinLock(false);
@@ -851,6 +949,15 @@
     }
     showPinLock(true);
   });
+  function isWeakPin(p) {
+    if (!/^\d{4}$/.test(p)) return true;
+    if (/^(\d)\1{3}$/.test(p)) return true;
+    if (p[0] === p[2] && p[1] === p[3]) return true;
+    const nums = p.split('').map(Number);
+    const ascending = nums.every((n, i) => i === 0 || n === (nums[i - 1] + 1) % 10);
+    const descending = nums.every((n, i) => i === 0 || n === (nums[i - 1] + 9) % 10);
+    return ascending || descending;
+  }
   $('savePinBtn').addEventListener('click', async () => {
     if (!(await requireAccount('পিন সেভ'))) return;
     const p1 = $('newPinInput').value.trim();
@@ -859,8 +966,9 @@
     if (enabled) {
       const keepingExisting = p1 === '' && p2 === '' && /^\d{4}$/.test(db.security.pinCode);
       if (!keepingExisting) {
-        if (!/^\d{4}$/.test(p1)) return toast('ঠিক ৪ সংখ্যার পিন দিন (যেমন: 1234)');
+        if (!/^\d{4}$/.test(p1)) return toast('ঠিক ৪ সংখ্যার পিন দিন (যেমন: 2580)');
         if (p1 !== p2) return toast('দুটি পিন এক হতে হবে');
+        if (isWeakPin(p1)) return toast('দুর্বল PIN চলবে না (1234, 0000, 1111, 1212 ইত্যাদি বাদ দিন)');
         db.security.pinCode = p1;
       }
       db.security.pinEnabled = true;
@@ -976,6 +1084,23 @@
     } catch { /* ignore */ }
     googleInitializedFor = '';
     toast('Google Client ID সংরক্ষিত হয়েছে — এখন Google বাটন কাজ করবে');
+  });
+
+  /* -------- Theme (Light / Dark) -------- */
+  const THEME_KEY = 'amar-hisheb-theme-v1';
+  function applyTheme(theme) {
+    const isDark = theme === 'dark';
+    document.body.classList.toggle('dark-theme', isDark);
+    const sel = $('themeSelect');
+    if (sel) sel.value = isDark ? 'dark' : 'light';
+    try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch { /* ignore */ }
+  }
+  try {
+    applyTheme(localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light');
+  } catch { /* ignore */ }
+  $('themeSelect')?.addEventListener('change', (e) => {
+    applyTheme(e.target.value);
+    toast(e.target.value === 'dark' ? 'Dark Theme চালু হয়েছে' : 'Light Theme চালু হয়েছে');
   });
 
   const premiumToggle = $('premiumToggle');

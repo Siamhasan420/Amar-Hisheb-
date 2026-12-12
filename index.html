@@ -128,7 +128,7 @@
         <button type="button" class="quick" data-go="reportsView"><span>▥</span>রিপোর্ট</button>
       </div>
       <div class="action-row" style="margin-top:14px">
-        <button type="button" class="secondary" id="shortcutCustomizeBtn">স্ক্যাপলাইন এডিট করুন</button>
+        <button type="button" class="secondary open-shortcut-customize" id="shortcutCustomizeBtn">Customize Shortcut</button>
       </div>
 
       <div class="panel">
@@ -340,6 +340,27 @@
     <section class="view" id="settingsView">
       <div class="page-title"><div><p class="eyebrow">নিরাপত্তা ও ব্যাকআপ</p><h1>সেটিংস</h1></div></div>
       <div class="panel">
+        <h2>থিম</h2>
+        <label>থিম নির্বাচন করুন
+          <select id="themeSelect">
+            <option value="light">Light Theme (বর্তমান)</option>
+            <option value="dark">Dark Theme</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="panel">
+        <h2>দ্রুত শর্টকাট</h2>
+        <div class="action-row" style="margin-top:0">
+          <button type="button" class="secondary" data-go="customersView">দোকানদার / বাকি</button>
+          <button type="button" class="secondary" data-go="expensesView">খরচ</button>
+          <button type="button" class="secondary" data-go="reportsView">রিপোর্ট</button>
+          <button type="button" class="primary open-shortcut-customize" id="settingsShortcutCustomizeBtn">Customize Shortcut</button>
+        </div>
+        <p class="muted">নিচের বাটনগুলো (Customers, খরচ, রিপোর্ট) Home-এর দ্রুত কাজ ও এখানে রাখা হয়েছে — নিচের নেভিগেশন বার হালকা রাখতে Customize Shortcut থেকে কোন বাটন নিচে দেখাবে বেছে নিন।</p>
+      </div>
+
+      <div class="panel">
         <h2>অ্যাকাউন্ট প্রোফাইল</h2>
         <p class="muted" id="currentAccountInfo"></p>
         <div class="action-row">
@@ -354,6 +375,7 @@
           <span>অ্যাপে ঢুকতে ৪ সংখ্যার সিকিউরিটি পিন লক চালু রাখুন</span>
         </label>
         <p class="muted" id="pinStatusHint"></p>
+        <p class="muted">নিরাপত্তা: দুর্বল PIN (1234, 0000, 1111, 1212 ইত্যাদি) নেওয়া হবে না। ভুল PIN ৫ বার দিলে অ্যাকাউন্ট পাসওয়ার্ড দিয়ে আনলক করতে হবে।</p>
         <div class="form-grid">
           <label>নতুন ৪-সংখ্যার পিন<input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="যেমন: 1234"></label>
           <label>পিন নিশ্চিত করুন<input id="confirmPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="আবার লিখুন"></label>
@@ -387,7 +409,10 @@
 
       <div class="panel">
         <h2>Google সাইন-ইন</h2>
-        <p class="muted">একবার আপনার Google Client ID দিলেই লগইন স্ক্রিনের Google বাটন সরাসরি কাজ করবে। Client ID পাবেন: Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID (Web application) → Authorized JavaScript origins-এ এই সাইটের ঠিকানা যোগ করুন, যেমন <b>https://siamhasan420.github.io</b></p>
+        <details class="compact-details">
+          <summary>Client ID কীভাবে পাবেন?</summary>
+          <p class="muted">Google Cloud Console → APIs &amp; Services → Credentials → Create OAuth client ID (Web application) → Authorized JavaScript origins-এ <b>https://siamhasan420.github.io</b> যোগ করুন। Client ID একবার দিলেই Google বাটন সরাসরি কাজ করবে।</p>
+        </details>
         <label>Google Client ID<input id="googleClientIdInput" placeholder="xxxxxxxx.apps.googleusercontent.com"></label>
         <div class="action-row">
           <button type="button" class="primary" id="saveGoogleClientIdBtn">Client ID সংরক্ষণ করুন</button>
@@ -564,15 +589,13 @@
 
   <dialog id="shortcutDialog">
     <form method="dialog" class="dialog-form">
-      <div class="dialog-head"><div><p class="eyebrow">স্ক্যাপলাইন</p><h2>কোন quick action এডিট করবেন?</h2></div><button type="button" class="icon-btn" data-close-dialog="shortcutDialog">✕</button></div>
-      <label>কোন quick action?<select id="shortcutSelect">
-        <option value="products">পণ্য যোগ</option>
-        <option value="sales">বিক্রি / কার্ট</option>
-        <option value="orders">অর্ডার</option>
-        <option value="customers">বাকি জমা</option>
-        <option value="expenses">খরচ যোগ</option>
-        <option value="reports">রিপোর্ট</option>
-      </select></label>
+      <div class="dialog-head"><div><p class="eyebrow">Customize Shortcut</p><h2>Shortcut ও নিচের বাটন কাস্টমাইজ করুন</h2></div><button type="button" class="icon-btn" data-close-dialog="shortcutDialog">✕</button></div>
+      <p class="muted" style="margin:4px 0 0">Home-এর দ্রুত কাজের বাটন কোনগুলো দেখাবে আর নিচের নেভিগেশন বারে কোন বাটন থাকবে — এখান থেকে বেছে নিন।</p>
+      <label>Home-এ কোন শর্টকাট দেখাবে?</label>
+      <div id="quickVisibleList" class="check-list"></div>
+      <label>নিচের বাটনে (Bottom Nav) কোনগুলো থাকবে?</label>
+      <div id="bottomNavVisibleList" class="check-list"></div>
+      <label>কোন quick action-এর লেবেল/আইকন বদলাবেন?<select id="shortcutSelect">
       <label>নতুন লেবেল<input id="shortcutLabel" type="text"></label>
       <label>নতুন আইকন (emoji)<input id="shortcutIcon" type="text" maxlength="2"></label>
       <div class="action-row">
