@@ -969,6 +969,13 @@
         headers: { ...headers, 'Content-Type': 'application/json' },
         body
       });
+      if (upRes.ok) {
+        db.backupConfig.lastManualBackupAt = new Date().toLocaleString('bn-BD');
+        db.backupConfig.lastAutoBackupDate = dateNow();
+        try { storageSet(userStorageKey(currentUserId), JSON.stringify(db)); } catch { /* ignore */ }
+        if ($('menuBackupValue')) $('menuBackupValue').textContent = db.backupConfig.lastManualBackupAt;
+        if ($('backupStatusText')) $('backupStatusText').textContent = 'সর্বশেষ অটো-ব্যাকআপ তারিখ: ' + db.backupConfig.lastAutoBackupDate + ' · সর্বশেষ ব্যাকআপ: ' + db.backupConfig.lastManualBackupAt;
+      }
       return !!upRes.ok;
     } catch (e) {
       console.error(e);
@@ -1454,6 +1461,7 @@
     document.body.classList.toggle('dark-theme', isDark);
     const sel = $('themeSelect');
     if (sel) sel.value = isDark ? 'dark' : 'light';
+    if ($('menuThemeValue')) $('menuThemeValue').textContent = isDark ? 'Dark' : 'Light';
     try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch { /* ignore */ }
   }
   try {
@@ -1875,6 +1883,10 @@
     }
     nameEl.textContent = acc.name || 'ব্যবহারকারী';
     emailEl.textContent = [acc.email, acc.phone].filter(Boolean).join(' · ');
+    if ($('profileBusinessDisplay')) $('profileBusinessDisplay').textContent = acc.businessName ? '🏪 ' + acc.businessName : '';
+    if ($('profileOwnerNameInput')) $('profileOwnerNameInput').value = acc.name || '';
+    if ($('profileBusinessNameInput')) $('profileBusinessNameInput').value = acc.businessName || '';
+    if ($('menuProfileValue')) $('menuProfileValue').textContent = acc.businessName || acc.name || '';
     if (acc.picture) {
       avatarEl.innerHTML = '<img src="' + esc(acc.picture) + '" alt="">';
     } else {
@@ -1889,6 +1901,13 @@
       recentEl.innerHTML = items.length
         ? items.map((a) => '<div class="profile-recent-row"><span>' + esc(a.text) + '</span><small>' + esc(fmtDate(a.date)) + '</small></div>').join('')
         : '<div class="muted">কোনো কার্যক্রম নেই</div>';
+    }
+    const recentFullEl = $('recentFullList');
+    if (recentFullEl) {
+      const all = (db.activity || []).slice(-10).reverse();
+      recentFullEl.innerHTML = all.length
+        ? all.map((a) => '<div class="profile-recent-row"><span>' + esc(a.text) + '</span><small>' + esc(fmtDate(a.date)) + '</small></div>').join('')
+        : '<div class="muted">এখনো কোনো কার্যক্রম নেই</div>';
     }
   }
   $('editProfileBtn')?.addEventListener('click', async () => {
@@ -1920,8 +1939,70 @@
     toast('প্রোফাইল সংরক্ষণ করা হয়েছে');
   });
 
+  /* -------- Settings Sections (menu buttons) -------- */
+  const SETTINGS_SECTIONS = {
+    profile: ['panelProfile'],
+    security: ['panelAccountInfo', 'panelPin', 'panelPassword'],
+    recent: ['panelRecent'],
+    backup: ['panelBackup', 'panelGoogle'],
+    preferences: ['panelTheme', 'panelShortcuts'],
+    more: ['panelPremium', 'panelExtra']
+  };
+  document.querySelectorAll('[data-open-section]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const key = btn.dataset.openSection;
+      const ids = SETTINGS_SECTIONS[key] || [];
+      const first = ids.length ? $(ids[0]) : null;
+      const wasOpen = first ? first.classList.contains('open') : false;
+      document.querySelectorAll('.settings-collapsible-panel').forEach((p) => p.classList.remove('open'));
+      document.querySelectorAll('.set-menu-row').forEach((r) => r.classList.remove('active'));
+      if (!wasOpen) {
+        ids.forEach((id) => { const el = $(id); if (el) el.classList.add('open'); });
+        btn.classList.add('active');
+        setTimeout(() => { if (first) first.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+      }
+    });
+  });
+  $('profilePicInput')?.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    const acc = getCurrentAccount();
+    if (!acc) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      acc.picture = String(reader.result || '');
+      saveAccounts();
+      refreshProfileCard();
+      toast('Profile picture বদলানো হয়েছে');
+    };
+    reader.readAsDataURL(file);
+  });
+  $('saveProfileInfoBtn')?.addEventListener('click', async () => {
+    if (!(await requireAccount('প্রোফাইল সংরক্ষণ'))) return;
+    const acc = getCurrentAccount();
+    if (!acc) return;
+    const owner = $('profileOwnerNameInput').value.trim();
+    const business = $('profileBusinessNameInput').value.trim();
+    if (!owner) return toast('Owner name দিন');
+    acc.name = owner;
+    acc.businessName = business;
+    saveAccounts();
+    refreshProfileCard();
+    render();
+    toast('Profile সংরক্ষণ করা হয়েছে');
+  });
+
   function renderSettingsInputs() {
     refreshProfileCard();
+    const menuAcc = getCurrentAccount();
+    if (menuAcc) {
+      if ($('accountGmailDisplay')) $('accountGmailDisplay').textContent = menuAcc.email || '—';
+      if ($('accountPhoneDisplay')) $('accountPhoneDisplay').textContent = menuAcc.phone || '—';
+      if ($('backupGmailDisplay')) $('backupGmailDisplay').textContent = db.backupConfig.gmail || menuAcc.email || '—';
+    }
+    if ($('menuBackupValue')) $('menuBackupValue').textContent = db.backupConfig.lastManualBackupAt || db.backupConfig.lastAutoBackupDate || '';
+    if ($('menuThemeValue')) $('menuThemeValue').textContent = document.body.classList.contains('dark-theme') ? 'Dark' : 'Light';
     const acc = getCurrentAccount();
     if (!acc) {
       $('currentAccountInfo').textContent = 'আপনি এখন প্রিভিউ মোডে আছেন। কোনো কিছু সংরক্ষণ বা পরিবর্তন করতে লগইন/অ্যাকাউন্ট তৈরি করুন।';

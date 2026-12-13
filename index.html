@@ -371,8 +371,15 @@
 
     <section class="view" id="settingsView">
       <div class="page-title"><div><p class="eyebrow">নিরাপত্তা ও ব্যাকআপ</p><h1>সেটিংস</h1></div></div>
-      <div class="set-group"><h3 class="set-group-title">🎨 Preferences</h3><div class="set-group-card">
-      <div class="panel">
+      <div class="set-menu-card" id="settingsMenuCard">
+        <button type="button" class="set-menu-row" data-open-section="profile"><span class="set-menu-ico" style="background:#ede9fe">👤</span><span class="set-menu-label">Profile</span><span class="set-menu-value" id="menuProfileValue"></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="security"><span class="set-menu-ico" style="background:#fee2e2">🔒</span><span class="set-menu-label">Account &amp; Security</span><span class="set-menu-value"></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="recent"><span class="set-menu-ico" style="background:#dbeafe">🕒</span><span class="set-menu-label">Recent</span><span class="set-menu-value"></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="backup"><span class="set-menu-ico" style="background:#d1fae5">☁️</span><span class="set-menu-label">Backup</span><span class="set-menu-value" id="menuBackupValue"></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="preferences"><span class="set-menu-ico" style="background:#fef3c7">🎨</span><span class="set-menu-label">Preferences</span><span class="set-menu-value" id="menuThemeValue">Light</span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="more"><span class="set-menu-ico" style="background:#f3e8ff">⚙️</span><span class="set-menu-label">More</span><span class="set-menu-value"></span><span class="set-menu-chev">›</span></button>
+      </div>
+      <div class="panel settings-collapsible-panel" id="panelTheme">
         <h2>🎨 থিম</h2>
         <label>থিম নির্বাচন করুন
           <select id="themeSelect">
@@ -382,7 +389,7 @@
         </label>
       </div>
 
-      <div class="panel">
+      <div class="panel settings-collapsible-panel" id="panelShortcuts">
         <h2>⚡ দ্রুত শর্টকাট</h2>
         <div class="action-row" style="margin-top:0">
           <button type="button" class="secondary" data-go="customersView">দোকানদার / বাকি</button>
@@ -391,14 +398,19 @@
           <button type="button" class="primary open-shortcut-customize" id="settingsShortcutCustomizeBtn">Customize Shortcut</button>
         </div>
       </div>
-      </div></div>
 
-      <div class="set-group"><h3 class="set-group-title">👤 Account</h3><div class="set-group-card">
-      <div class="panel profile-panel">
+      <div class="panel profile-panel settings-collapsible-panel" id="panelProfile">
         <div class="profile-head">
           <div class="profile-avatar" id="profileAvatar">অ</div>
-          <div class="profile-id"><strong id="profileNameDisplay">প্রোফাইল</strong><small id="profileEmailDisplay"></small></div>
+          <div class="profile-id"><strong id="profileNameDisplay">প্রোফাইল</strong><small id="profileEmailDisplay"></small><small id="profileBusinessDisplay"></small></div>
           <button type="button" class="secondary profile-edit-btn" id="editProfileBtn">✎ Edit profile</button>
+        </div>
+        <div class="profile-edit-fields">
+          <label class="secondary profile-pic-label" for="profilePicInput">🖼️ Profile picture বদলান</label>
+          <input type="file" id="profilePicInput" accept="image/*" hidden>
+          <label>Owner name<input id="profileOwnerNameInput" placeholder="তোমার নাম"></label>
+          <label>Business name<input id="profileBusinessNameInput" placeholder="যেমন: রিদান ট্রেডস্"></label>
+          <button type="button" class="primary" id="saveProfileInfoBtn">Profile সংরক্ষণ করুন</button>
         </div>
         <div class="profile-stats">
           <div><b id="profileProductCount">০</b><span>পণ্য</span></div>
@@ -409,15 +421,22 @@
         <div id="profileRecentList" class="profile-recent"></div>
       </div>
 
-      <div class="panel">
-        <h2>👤 অ্যাকাউন্ট প্রোফাইল</h2>
+      <div class="panel settings-collapsible-panel" id="panelRecent">
+        <h2>🕒 Recent</h2>
+        <div id="recentFullList" class="profile-recent"></div>
+      </div>
+
+      <div class="panel settings-collapsible-panel" id="panelAccountInfo">
+        <h2>🔒 Account &amp; Security</h2>
+        <p class="muted" style="margin:2px 0">Gmail: <b id="accountGmailDisplay">—</b></p>
+        <p class="muted" style="margin:2px 0">Phone: <b id="accountPhoneDisplay">—</b></p>
         <p class="muted" id="currentAccountInfo"></p>
         <div class="action-row">
           <button type="button" class="secondary" id="switchAccountBtn">অ্যাকাউন্ট পরিবর্তন / লগআউট</button>
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel settings-collapsible-panel" id="panelPin">
         <h2>🔒 সিকিউরিটি পিন লক</h2>
         <label class="check-row">
           <input type="checkbox" id="pinEnabledToggle">
@@ -435,7 +454,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel settings-collapsible-panel" id="panelPassword">
         <h2>🛡️ পাসওয়ার্ড বদলান</h2>
         <p class="muted">পাসওয়ার্ড hash হয়ে থাকে। পাসওয়ার্ড না থাকলে প্রথমবার এখানেই সেট করুন।</p>
         <div class="form-grid">
@@ -447,11 +466,10 @@
           <button type="button" class="primary" id="saveNewPasswordBtn">পাসওয়ার্ড সংরক্ষণ করুন</button>
         </div>
       </div>
-      </div></div>
 
-      <div class="set-group"><h3 class="set-group-title">☁️ Data Management</h3><div class="set-group-card">
-      <div class="panel">
-        <h2>☁️ অটো-ব্যাকআপ (Google Drive)</h2>
+      <div class="panel settings-collapsible-panel" id="panelBackup">
+        <h2>☁️ Backup (Google Drive)</h2>
+        <p class="muted" style="margin:2px 0">ব্যাকআপ Gmail: <b id="backupGmailDisplay">—</b></p>
         <label class="check-row">
           <input type="checkbox" id="autoBackupEnabled">
           <span>নির্ধারিত সময়ে Wi-Fi পেলে Drive-এ অটো-ব্যাকআপ চালু রাখুন</span>
@@ -471,7 +489,7 @@
         </div>
       </div>
 
-      <div class="panel">
+      <div class="panel settings-collapsible-panel" id="panelGoogle">
         <h2>🔐 Google সাইন-ইন</h2>
         <details class="compact-details">
           <summary>Client ID কীভাবে পাবেন?</summary>
@@ -488,10 +506,8 @@
           <button type="button" class="secondary" id="driveSyncNowBtn">এখনই Drive-এ আপলোড করুন</button>
         </div>
       </div>
-      </div></div>
 
-      <div class="set-group"><h3 class="set-group-title">⚙️ More</h3><div class="set-group-card">
-      <div class="panel">
+      <div class="panel settings-collapsible-panel" id="panelPremium">
         <h2>⭐ প্রিমিয়াম</h2>
         <label class="check-row">
           <input type="checkbox" id="premiumToggle">
@@ -500,7 +516,7 @@
         <p class="muted">চালু থাকলে লগইন/PIN লাগবে না।</p>
       </div>
 
-      <div class="panel">
+      <div class="panel settings-collapsible-panel" id="panelExtra">
         <h2>⚙️ অতিরিক্ত সেটিংস</h2>
         <label class="check-row">
           <input type="checkbox" id="showImagesToggle">
@@ -511,7 +527,6 @@
           <span>অ্যানিমেশন চালু করুন</span>
         </label>
       </div>
-      </div></div>
     </section>
   </main>
 

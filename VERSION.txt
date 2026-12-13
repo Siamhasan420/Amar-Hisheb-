@@ -1,12 +1,16 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 15
+Update Serial: 16
 Date: 2026-12-13
-Cache version: amar-hisheb-cache-v15
+Cache version: amar-hisheb-cache-v16
 
-এই update-এ যা আছে:
-1. Topbar-এর বামে ☰ (3 line) বাটন সরানো হয়েছে
-2. Bottom navigation demo (13110.jpg) স্টাইলে শক্তভাবে করা হয়েছে: ভাসমান গোল কোণার bar, active বাটনের icon বড় সাদা গোল circle-এ purple ring সহ bar-এর উপরে উঠে দেখাবে (dark theme-এ dark purple circle)। আগের হালকা পরিবর্তন গ্রাহকের স্ক্রিনে ভাসেনি বলে এবার active circle !important-size করে নিশ্চিত করা হয়েছে
-3. Bottom nav থেকে Settings বাটন সরানো হয়েছে — Settings এখন শুধু topbar-এর ডানে gear বাটন দিয়ে খুলবে
-4. Settings (13108.jpg demo অনুযায়ী) আরও compact ও গুছানো: গ্রুপ টাইটল (Preferences/Account/Data Management/More), পরিষ্কার সাদা কার্ডে সারি সারি প্যানেল, ছোট padding ও লেখা, লম্বা ব্যাখ্যা লেখাগুলো কমানো/সরানো, input ও button-এর আকার ছোট করা
+Settings পুনর্গঠন — এখন demo-র মতো বাটন মেনু:
+Settings খুললেই উপরে ৬টা সারির মেনু দেখাবে। কোনোটায় চাপ দিলে শুধু সেই অংশ খুলবে, বাকিগুলো বন্ধ থাকবে (আবার চাপ দিলে বন্ধ):
 
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন। পুরনো cache আটকে থাকলে ব্রাউজার restart দিয়ে আবার খুলুন।
+1. 👤 Profile — avatar (ছবি বদলানোর অপশনসহ), Owner name, Business name সেট করার ঘর ও সংরক্ষণ বাটন, পণ্য/ক্রেতা/বিক্রি কাউন্ট, সাম্প্রতিক কার্যক্রম প্রিভিউ। আগের Edit profile ডায়ালগও আছে (নাম/ইমেইল/মোবাইল)
+2. 🔒 Account & Security — অ্যাকাউন্টের Gmail ও ফোন নম্বর প্রদর্শন, সিকিউরিটি PIN সেট করা, পাসওয়ার্ড বদলানো
+3. 🕒 Recent — সাম্প্রতিক সব কার্যক্রমের তালিকা (সর্বশেষ ১০টি)
+4. ☁️ Backup — উপরে ব্যাকআপ Gmail প্রদর্শন, শেষ ব্যাকআপের তারিখ ও সময়, "এখনই Drive-এ ব্যাকআপ নিন" বাটন, automatic backup on/off switch, backup timer, Wi-Fi only অপশন, তার নিচে Google সাইন-ইন ও Drive sync চালু করার অংশ। Drive-এ সফল আপলোডের পর শেষ ব্যাকআপের সময় আপডেট হয়
+5. 🎨 Preferences — Theme (Light/Dark) + Customize Shortcut
+6. ⚙️ More — Premium + অতিরিক্ত সেটিংস
+
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন।

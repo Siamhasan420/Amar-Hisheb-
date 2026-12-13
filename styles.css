@@ -767,3 +767,42 @@ body.dark-theme .nav-item.active > small { color: #c4b5fd; }
   #settingsView.active { grid-template-columns: 1fr 1fr; gap: 14px; }
   .set-group { margin: 0; }
 }
+
+/* ===== v16: Settings Menu Sections (Profile/Security/Recent/Backup) ===== */
+#settingsView { max-width: 640px; margin-left: auto; margin-right: auto; }
+@media (min-width: 700px) {
+  #settingsView.active { display: block; }
+}
+.set-menu-card {
+  background: #ffffff; border: 1px solid #e9e4ff; border-radius: 20px;
+  padding: 4px 14px; margin: 4px 0 6px;
+  box-shadow: 0 8px 22px rgba(76,29,149,.10);
+}
+body.dark-theme .set-menu-card { background: #1e1540; border-color: #3b2a63; }
+.set-menu-row {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  background: none; border: 0; border-bottom: 1px solid #eef2ff;
+  padding: 12px 2px; font: inherit; text-align: left; cursor: pointer; color: #312e81;
+}
+.set-menu-row:last-child { border-bottom: 0; }
+body.dark-theme .set-menu-row { border-bottom-color: #2a1a4a; color: #ede9fe; }
+.set-menu-ico {
+  width: 37px; height: 37px; border-radius: 11px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 18px;
+}
+.set-menu-label { font-weight: 600; font-size: 14px; }
+.set-menu-value { margin-left: auto; color: #94a3b8; font-size: 12px; max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.set-menu-chev { color: #94a3b8; font-size: 19px; }
+.set-menu-row.active .set-menu-label { color: #6d28d9; }
+.set-menu-row.active .set-menu-chev { transform: rotate(90deg); display: inline-block; }
+body.dark-theme .set-menu-row.active .set-menu-label { color: #c4b5fd; }
+.settings-collapsible-panel { display: none !important; }
+.settings-collapsible-panel.open { display: block !important; }
+#settingsView .panel { margin: 10px 0; }
+.profile-edit-fields { display: grid; gap: 4px; margin-top: 12px; }
+.profile-pic-label {
+  display: inline-block; width: fit-content; cursor: pointer;
+  border-radius: 999px; padding: 8px 14px; font-size: 12px; margin: 0 0 4px;
+}
+body.dark-theme .profile-pic-label { background: #2a1a4a; color: #a5c8ff; border-color: #4c1d95; }
+#profileBusinessDisplay { display: block; }
