@@ -1,14 +1,12 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 14
+Update Serial: 15
 Date: 2026-12-13
-Cache version: amar-hisheb-cache-v14
+Cache version: amar-hisheb-cache-v15
 
 এই update-এ যা আছে:
-1. Login page থেকে অপ্রয়োজনীয় লেখা সরানো হয়েছে (subtitle, Google বাটনের নিচের লম্বা ব্যাখ্যা, Easy Gmail বক্সের বড় লেখা) — শুধু দরকারি লেখা রাখা। Dark theme করলে Login page-ও এখন dark purple হয়ে যায় (আগে হালকা নীলই থাকত)
-2. Drive backup-এ Client ID চাওয়ার বাগ ফিক্স: আংশিক/ভাঙা Client ID save হয়ে থাকলেও এখন code-এ বসানো default ID ব্যবহার হবে; paste করার সময় লেখার ভিতর থেকে আসল ID খুঁজে নেওয়া হয়। Backup যে Gmail-এর Drive-এ হবে: token-এর Gmail তোমার লগইন অ্যাকাউন্টের Gmail-এর সাথে মিলিয়ে দেখা হয় — মিললেই ওই Gmail-এর Drive-এ আপলোড
-3. Settings demo স্টাইলে redesign: Preferences / Account / Data Management / More গ্রুপ কার্ডে সাজানো, প্রতিটি গ্রুপ সাদা কার্ডের ভিতরে পরিষ্কার সারি
-4. Profile edit (demo অনুযায়ী): Settings → Account-এর উপরে প্রোফাইল কার্ড — গোল avatar (Google ছবি থাকলে সেটা, নাহলে নামের অক্ষর), নাম/ইমেইল, পণ্য/ক্রেতা/বিক্রি কাউন্ট, সাম্প্রতিক কার্যক্রম, আর "✎ Edit profile" বাটন — নাম/ইমেইল/মোবাইল বদলানো যাবে (অন্য অ্যাকাউন্টের Gmail নেওয়া যাবে না)
-5. Topbar: ডান কোণায় Settings gear বাটন যোগ, backup বাটন topbar থেকে সরিয়ে Settings-এর Drive প্যানেলেই রাখা, 🔒 emoji বদলে stylish SVG lock icon, নেটওয়ার্ক pill-এ লেখার বদলে icon — Wi-Fi হলে 📶, মোবাইল ডেটা হলে ↑↓, অফলাইন হলে লাল ✕
-6. Bottom nav demo স্টাইলে: ভাসমান গোল কোণার বার, active বাটনের icon উপরে উঠে বড় গোল circle-এ (purple-blue gradient) দেখাবে
+1. Topbar-এর বামে ☰ (3 line) বাটন সরানো হয়েছে
+2. Bottom navigation demo (13110.jpg) স্টাইলে শক্তভাবে করা হয়েছে: ভাসমান গোল কোণার bar, active বাটনের icon বড় সাদা গোল circle-এ purple ring সহ bar-এর উপরে উঠে দেখাবে (dark theme-এ dark purple circle)। আগের হালকা পরিবর্তন গ্রাহকের স্ক্রিনে ভাসেনি বলে এবার active circle !important-size করে নিশ্চিত করা হয়েছে
+3. Bottom nav থেকে Settings বাটন সরানো হয়েছে — Settings এখন শুধু topbar-এর ডানে gear বাটন দিয়ে খুলবে
+4. Settings (13108.jpg demo অনুযায়ী) আরও compact ও গুছানো: গ্রুপ টাইটল (Preferences/Account/Data Management/More), পরিষ্কার সাদা কার্ডে সারি সারি প্যানেল, ছোট padding ও লেখা, লম্বা ব্যাখ্যা লেখাগুলো কমানো/সরানো, input ও button-এর আকার ছোট করা
 
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন।
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন। পুরনো cache আটকে থাকলে ব্রাউজার restart দিয়ে আবার খুলুন।

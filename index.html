@@ -102,7 +102,6 @@
   </div>
 
   <header class="topbar">
-    <button type="button" class="icon-btn" data-go="settingsView" title="মেনু / সেটিংস" aria-label="মেনু">☰</button>
     <div class="brand">
       <div class="brand-mark">অ</div>
       <div>
@@ -391,7 +390,6 @@
           <button type="button" class="secondary" data-go="reportsView">রিপোর্ট</button>
           <button type="button" class="primary open-shortcut-customize" id="settingsShortcutCustomizeBtn">Customize Shortcut</button>
         </div>
-        <p class="muted">নিচের বাটনগুলো (Customers, খরচ, রিপোর্ট) Home-এর দ্রুত কাজ ও এখানে রাখা হয়েছে — নিচের নেভিগেশন বার হালকা রাখতে Customize Shortcut থেকে কোন বাটন নিচে দেখাবে বেছে নিন।</p>
       </div>
       </div></div>
 
@@ -426,7 +424,7 @@
           <span>অ্যাপে ঢুকতে ৪ সংখ্যার সিকিউরিটি পিন লক চালু রাখুন</span>
         </label>
         <p class="muted" id="pinStatusHint"></p>
-        <p class="muted">নিরাপত্তা: দুর্বল PIN (1234, 0000, 1111, 1212 ইত্যাদি) নেওয়া হবে না। ভুল PIN ৫ বার দিলে অ্যাকাউন্ট পাসওয়ার্ড দিয়ে আনলক করতে হবে।</p>
+        <p class="muted">দুর্বল PIN চলবে না। ৫ বার ভুল হলে পাসওয়ার্ড লাগবে।</p>
         <div class="form-grid">
           <label>নতুন ৪-সংখ্যার পিন<input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="যেমন: 1234"></label>
           <label>পিন নিশ্চিত করুন<input id="confirmPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="আবার লিখুন"></label>
@@ -439,7 +437,7 @@
 
       <div class="panel">
         <h2>🛡️ পাসওয়ার্ড বদলান</h2>
-        <p class="muted">পাসওয়ার্ড এখন hash করে রাখা হয় — সরাসরি পাসওয়ার্ড ডেটায় থাকে না। Easy Gmail অ্যাকাউন্টে পাসওয়ার্ড না থাকলে প্রথমবার এখান থেকে পাসওয়ার্ড সেট করুন (বর্তমান পাসওয়ার্ড লাগবে না)।</p>
+        <p class="muted">পাসওয়ার্ড hash হয়ে থাকে। পাসওয়ার্ড না থাকলে প্রথমবার এখানেই সেট করুন।</p>
         <div class="form-grid">
           <label>বর্তমান পাসওয়ার্ড<input id="changePassCurrent" type="password" autocomplete="current-password" placeholder="আগের পাসওয়ার্ড (থাকলে)"></label>
           <label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)<input id="changePassNew" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড"></label>
@@ -454,7 +452,6 @@
       <div class="set-group"><h3 class="set-group-title">☁️ Data Management</h3><div class="set-group-card">
       <div class="panel">
         <h2>☁️ অটো-ব্যাকআপ (Google Drive)</h2>
-        <p class="muted">ব্যাকআপ এখন Google Drive-এ হবে — ফোনের storage-এ ফাইল জমবে না। নির্ধারিত সময়ে Drive-এ আপলোড হবে, আর অনলাইন হলেই অটো-সিঙ্ক হবে (নিচের Google প্যানেল থেকে Drive চালু করুন)।</p>
         <label class="check-row">
           <input type="checkbox" id="autoBackupEnabled">
           <span>নির্ধারিত সময়ে Wi-Fi পেলে Drive-এ অটো-ব্যাকআপ চালু রাখুন</span>
@@ -500,7 +497,7 @@
           <input type="checkbox" id="premiumToggle">
           <span>প্রিমিয়াম চালু করুন (সব অপশন খোলা রাখবে)</span>
         </label>
-        <p class="muted">প্রিমিয়াম চালু হলে কোনো অ্যাকাঊন্ট লগইন বা PIN লক লাগবে না।</p>
+        <p class="muted">চালু থাকলে লগইন/PIN লাগবে না।</p>
       </div>
 
       <div class="panel">
@@ -526,7 +523,6 @@
     <button type="button" class="nav-item" data-view="customersView"><span>♙</span><small>দোকানদার</small></button>
     <button type="button" class="nav-item" data-view="expensesView"><span>🧾</span><small>খরচ</small></button>
     <button type="button" class="nav-item" data-view="reportsView"><span>▥</span><small>রিপোর্ট</small></button>
-    <button type="button" class="nav-item" data-view="settingsView"><span>⚙</span><small>আরও</small></button>
   </nav>
 
   <dialog id="dueDialog">

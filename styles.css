@@ -715,3 +715,55 @@ body.dark-theme .nav-item.active small { color: #a78bfa; }
 @media (min-width: 700px) {
   .bottom-nav { left: 50%; right: auto; transform: translateX(-50%); width: min(92vw, 860px); }
 }
+
+/* ===== v15: Demo Bottom Nav + Compact Settings ===== */
+/* Floating bar — demo (13110) style */
+.bottom-nav {
+  left: 14px; right: 14px; bottom: calc(12px + env(safe-area-inset-bottom));
+  border-radius: 26px; padding: 10px 8px 8px; min-height: 70px;
+  align-items: flex-start; overflow: visible;
+}
+.nav-item { padding: 0 2px; }
+.nav-item > span {
+  width: 46px; height: 46px; border-radius: 50%;
+  display: grid; place-items: center;
+  transition: transform .18s ease;
+}
+.nav-item.active > span {
+  width: 60px; height: 60px;
+  transform: translateY(-22px);
+  background: #ffffff; color: #7c3aed;
+  border: 3px solid #7c3aed;
+  box-shadow: 0 12px 24px rgba(76,29,149,.35);
+  font-size: 26px;
+}
+.nav-item.active > small { color: #312e81; font-weight: 800; margin-top: -14px; }
+body.dark-theme .bottom-nav { background: rgba(30,21,64,.97); border-color: #4c1d95; }
+body.dark-theme .nav-item.active > span {
+  background: #2a1a4a; color: #c4b5fd; border-color: #a78bfa;
+  box-shadow: 0 12px 24px rgba(0,0,0,.5);
+}
+body.dark-theme .nav-item.active > small { color: #c4b5fd; }
+
+/* Compact & tidy Settings (demo 13108 style) */
+#setGroupFixMarker { display: none; }
+#settingsView .page-title { margin: 4px 2px 6px; }
+#settingsView .page-title h1 { font-size: 21px; }
+.set-group { margin: 13px 0; }
+.set-group-title { font-size: 14px; margin: 0 2px 7px; }
+.set-group-card { border-radius: 18px; padding: 0 14px; }
+#settingsView .set-group-card .panel { padding: 11px 2px; }
+#settingsView .set-group-card .panel h2 { font-size: 14px; margin: 0 0 6px; }
+#settingsView label { margin: 5px 0; font-size: 11px; }
+#settingsView input, #settingsView select { height: 42px; padding: 8px 11px; margin-top: 4px; font-size: 13px; border-radius: 11px; }
+#settingsView .check-row { margin: 4px 0; font-size: 12px; }
+#settingsView .muted { font-size: 11px; line-height: 1.45; margin: 4px 0; }
+#settingsView .action-row { margin-top: 8px; gap: 8px; }
+#settingsView .primary, #settingsView .secondary { padding: 9px 15px; font-size: 12.5px; border-radius: 12px; }
+#settingsView .compact-details summary { font-size: 12px; padding: 4px 0; }
+.profile-stats { padding: 9px 8px; margin-top: 10px; }
+.profile-avatar { width: 56px; height: 56px; font-size: 25px; }
+@media (min-width: 700px) {
+  #settingsView.active { grid-template-columns: 1fr 1fr; gap: 14px; }
+  .set-group { margin: 0; }
+}
