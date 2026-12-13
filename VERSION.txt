@@ -1,15 +1,11 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 09
-Date: 2026-12-12
-Cache version: amar-hisheb-cache-v9
+Update Serial: 10
+Date: 2026-12-13
+Cache version: amar-hisheb-cache-v10
 
-এই update-এ যা আছে:
-1. Google login নতুন পদ্ধতিতে: আগের One-Tap বাদ দিয়ে এখন Google-এর popup (OAuth) খুলবে — সেখানে অ্যাকাউন্ট বেছে নিন, প্রয়োজনে Google নিজেই verification code / 2-step যাচাই চাইবে। তারপর Google থেকে verified ইমেইল/নাম নিয়ে সরাসরি লগইন হয়। Client ID লগইন স্ক্রিনেই দেওয়া যাবে (প্রথমবার একবার)
-2. Refresh করলে PIN বারবার চাইবে না: একবার PIN দিলে এই ট্যাব সেশন জুড়ে মনে থাকে; নতুন ট্যাব/ব্রাউজার বন্ধ করে খুললে আবার চাইবে (নিরাপত্তার জন্য)। লক বাটনে চাপলে বা লগআউট করলে আবার PIN লাগবে
-3. Icon বড় করা হয়েছে: brand mark, নিচের nav, দ্রুত কাজ, topbar বাটন, PIN pad — সব আগের চেয়ে বড়
-4. Settings redesign: প্রতিটি প্যানেলে আইকনসহ শিরোনাম ও বামে রঙিন বর্ডার; বড় স্ক্রিনে ২ কলাম কার্ড গ্রিড
-5. Backup এখন Google Drive-এ: Settings-এর "এখনই Drive-এ ব্যাকআপ নিন", টপবার backup বাটন, নির্ধারিত সময়ের অটো-ব্যাকআপ এবং ডেটা বদলালে অনলাইন হলেই অটো-সিঙ্ক — সব Drive-এর appDataFolder-এ amar-hisheb-backup.json হিসেবে আপলোড হয়। ফোনের storage-এ আর ফাইল জমে না। (Reports পেজের JSON ডাউনলোড শুধু ম্যানুয়াল অপশন হিসেবে আছে)
-
-লক্ষ্য করুন: Google login ও Drive backup কাজ করতে নিজের ফ্রি Google Client ID লাগবে (লগইন স্ক্রিনের ধাপ অনুসরণ করুন)। Brave ব্যবহার করলে popup-এর জন্য Shields বন্ধ করতে হতে পারে।
+Demo design (Student Portal Home + soft-blue Login) অনুসরণ করে redesign:
+1. Login page: হালকা নীল soft background-এ decorative circle, সাদা squircle logo tile, বড় Welcome heading, icon-সহ pill input (👤/🔒/✉️/📱), password eye 👁️ toggle, Remember Me checkbox, Forgot Password লিংক, বড় নীল gradient Login বাটন ডানদিকে arrow circle-সহ, Google বাটন এখন demo-র social বাটনের মতো সাদা squircle-এ G লোগোসহ, উপরে-ডানে 🌙 থিম বাটন
+2. Home page: purple-to-blue gradient header (নিচে গোল কোণা), ☰ মেনু বাটন, "স্বাগতম, <নাম> 👋" greeting, সাদা pill search bar (পণ্য খুঁজলে Enter-এ পণ্য পেজে যায়), দ্রুত কাজ এখন pastel রঙের কার্ড — প্রতিটায় রঙিন গোল icon (purple/orange/blue/green/pink/yellow), bold লেবেল আর ডানে › চিহ্ন
+3. আগের সব ফিচার/ফাংশন আগের মতোই আছে (Google login, Customize Shortcut, PIN, Drive backup, Light/Dark theme) — শুধু চেহারা বদলেছে
 
 GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন।

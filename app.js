@@ -631,6 +631,10 @@
     showAuth(false);
     nav('dashboardView');
     initSessionUI();
+    try {
+      if ($('rememberMe')?.checked) localStorage.setItem('amar-hisheb-remember-id', rawIdent);
+      else localStorage.removeItem('amar-hisheb-remember-id');
+    } catch { /* ignore */ }
     toast('স্বাগতম, ' + acc.name);
   });
 
@@ -1330,6 +1334,38 @@
     toast(e.target.value === 'dark' ? 'Dark Theme চালু হয়েছে' : 'Light Theme চালু হয়েছে');
   });
 
+  /* -------- Demo-style Login/Home helpers (v10) -------- */
+  $('authThemeToggle')?.addEventListener('click', () => {
+    applyTheme(document.body.classList.contains('dark-theme') ? 'light' : 'dark');
+  });
+  document.querySelectorAll('.pass-eye').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      const input = $(btn.dataset.target);
+      if (!input) return;
+      const showing = input.type === 'text';
+      input.type = showing ? 'password' : 'text';
+      btn.textContent = showing ? '👁️' : '🙈';
+    });
+  });
+  try {
+    const remembered = localStorage.getItem('amar-hisheb-remember-id');
+    if (remembered && $('loginId')) $('loginId').value = remembered;
+  } catch { /* ignore */ }
+  $('forgotPassBtn')?.addEventListener('click', () => {
+    toast('পাসওয়ার্ড ভুলে গেলে নিচের "ব্যাকআপ (.json) থেকে অ্যাকাউন্ট ফিরিয়ে আনুন" দিয়ে অ্যাকাউন্ট ফিরিয়ে আনুন');
+  });
+  const homeSearchInput = $('homeSearchInput');
+  if (homeSearchInput) {
+    homeSearchInput.addEventListener('input', () => {
+      const ps = $('productSearch');
+      if (ps) { ps.value = homeSearchInput.value; render(); }
+    });
+    homeSearchInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') nav('productsView');
+    });
+  }
+
   const premiumToggle = $('premiumToggle');
   if (premiumToggle) {
     premiumToggle.addEventListener('change', () => {
@@ -1728,6 +1764,7 @@
     updatePreviewModeUI();
     const acc = getCurrentAccount();
     $('accountBadge').textContent = acc ? `${acc.name} · ব্যবসা হিসেব` : 'প্রিভিউ মোড · লগইন প্রয়োজন';
+    if ($('homeGreeting')) $('homeGreeting').textContent = acc ? `স্বাগতম, ${acc.name} 👋` : 'স্বাগতম 👋';
     if (!acc && $('autoBackupBanner')) $('autoBackupBanner').style.display = 'none';
     updateNetworkBadge();
 
