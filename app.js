@@ -685,7 +685,8 @@
   function getGoogleClientId() {
     try {
       const saved = localStorage.getItem(GOOGLE_CLIENT_ID_KEY);
-      if (saved && saved.trim()) return saved.trim();
+      const trimmed = saved ? saved.trim() : '';
+      if (trimmed && /\.apps\.googleusercontent\.com$/.test(trimmed)) return trimmed;
     } catch { /* ignore */ }
     return DEFAULT_GOOGLE_CLIENT_ID;
   }
@@ -794,7 +795,8 @@
   }
 
   function setGoogleClientId(val) {
-    const v = String(val || '').trim();
+    const match = String(val || '').match(/[0-9]+-[A-Za-z0-9_-]+\.apps\.googleusercontent\.com/);
+    const v = match ? match[0] : String(val || '').trim();
     if (!v) return toast('Google Client ID লিখুন');
     if (!/^[^\s]+\.apps\.googleusercontent\.com$/.test(v)) {
       return toast('Client ID-এর ফরম্যাট ঠিক নেই — শেষে .apps.googleusercontent.com থাকতে হবে');
@@ -1339,8 +1341,22 @@
     const el = $('netState');
     if (!el) return;
     const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-    const typeLabel = conn && conn.type ? conn.type.toUpperCase() : (navigator.onLine ? 'ONLINE' : 'OFFLINE');
-    el.textContent = navigator.onLine ? ('সংযুক্ত · ' + typeLabel) : 'অফলাইন';
+    if (!navigator.onLine) {
+      el.innerHTML = '<span class="net-ico offline" aria-hidden="true">✕</span>';
+      el.title = 'অফলাইন';
+      return;
+    }
+    const type = conn && conn.type ? String(conn.type).toLowerCase() : '';
+    if (type === 'wifi' || type === 'ethernet') {
+      el.innerHTML = '<span class="net-ico" aria-hidden="true">📶</span>';
+      el.title = 'Wi-Fi সংযুক্ত';
+    } else if (type === 'cellular') {
+      el.innerHTML = '<span class="net-ico" aria-hidden="true">↑↓</span>';
+      el.title = 'মোবাইল ডেটা';
+    } else {
+      el.innerHTML = '<span class="net-ico" aria-hidden="true">↑↓</span>';
+      el.title = 'অনলাইন';
+    }
   }
   function createBackupPayload(reason) {
     const acc = getCurrentAccount();
@@ -1528,7 +1544,7 @@
     requestDriveToken(true);
   }
   $('runBackupNowBtn').addEventListener('click', backupToDriveNow);
-  $('backupBtn').addEventListener('click', backupToDriveNow);
+  $('backupBtn')?.addEventListener('click', backupToDriveNow);
   $('exportReportBackupBtn').addEventListener('click', async () => {
     if (!(await requireAccount('ডেটা ব্যাকআপ'))) return;
     triggerBackup('রিপোর্ট ব্যাকআপ', true, false);
@@ -1840,7 +1856,72 @@
   });
 
   /* -------- Render & Filters -------- */
+  /* -------- Profile Card + Edit (demo style) -------- */
+  function refreshProfileCard() {
+    const acc = getCurrentAccount();
+    const avatarEl = $('profileAvatar');
+    const nameEl = $('profileNameDisplay');
+    const emailEl = $('profileEmailDisplay');
+    if (!avatarEl || !nameEl || !emailEl) return;
+    if (!acc) {
+      avatarEl.textContent = '👤';
+      nameEl.textContent = 'প্রিভিউ মোড';
+      emailEl.textContent = 'লগইন করলে তোমার প্রোফাইল এখানে দেখাবে';
+      if ($('profileProductCount')) $('profileProductCount').textContent = '০';
+      if ($('profileCustomerCount')) $('profileCustomerCount').textContent = '০';
+      if ($('profileSalesCount')) $('profileSalesCount').textContent = '০';
+      if ($('profileRecentList')) $('profileRecentList').innerHTML = '<div class="muted">কোনো কার্যক্রম নেই</div>';
+      return;
+    }
+    nameEl.textContent = acc.name || 'ব্যবহারকারী';
+    emailEl.textContent = [acc.email, acc.phone].filter(Boolean).join(' · ');
+    if (acc.picture) {
+      avatarEl.innerHTML = '<img src="' + esc(acc.picture) + '" alt="">';
+    } else {
+      avatarEl.textContent = (acc.name || 'অ').trim().charAt(0) || 'অ';
+    }
+    if ($('profileProductCount')) $('profileProductCount').textContent = (db.products || []).length.toLocaleString('bn-BD');
+    if ($('profileCustomerCount')) $('profileCustomerCount').textContent = (db.customers || []).length.toLocaleString('bn-BD');
+    if ($('profileSalesCount')) $('profileSalesCount').textContent = (db.sales || []).length.toLocaleString('bn-BD');
+    const recentEl = $('profileRecentList');
+    if (recentEl) {
+      const items = (db.activity || []).slice(-3).reverse();
+      recentEl.innerHTML = items.length
+        ? items.map((a) => '<div class="profile-recent-row"><span>' + esc(a.text) + '</span><small>' + esc(fmtDate(a.date)) + '</small></div>').join('')
+        : '<div class="muted">কোনো কার্যক্রম নেই</div>';
+    }
+  }
+  $('editProfileBtn')?.addEventListener('click', async () => {
+    if (!(await requireAccount('প্রোফাইল এডিট'))) return;
+    const acc = getCurrentAccount();
+    if (!acc) return;
+    $('editProfileName').value = acc.name || '';
+    $('editProfileEmail').value = acc.email || '';
+    $('editProfilePhone').value = acc.phone || '';
+    openDialog('profileDialog');
+  });
+  $('saveProfileBtn')?.addEventListener('click', async () => {
+    const acc = getCurrentAccount();
+    if (!acc) return;
+    const name = $('editProfileName').value.trim();
+    const email = $('editProfileEmail').value.trim().toLowerCase();
+    const phone = normalizePhone($('editProfilePhone').value);
+    if (!name || !email) return toast('নাম ও ইমেইল দিন');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return toast('সঠিক ইমেইল ঠিকানা দিন');
+    const dup = findAccountByEmail(email);
+    if (dup && dup.id !== acc.id) return toast('এই Gmail দিয়ে আগে থেকেই অন্য অ্যাকাউন্ট আছে');
+    acc.name = name;
+    acc.email = email;
+    if (phone) acc.phone = phone;
+    saveAccounts();
+    closeDialog('profileDialog');
+    refreshProfileCard();
+    render();
+    toast('প্রোফাইল সংরক্ষণ করা হয়েছে');
+  });
+
   function renderSettingsInputs() {
+    refreshProfileCard();
     const acc = getCurrentAccount();
     if (!acc) {
       $('currentAccountInfo').textContent = 'আপনি এখন প্রিভিউ মোডে আছেন। কোনো কিছু সংরক্ষণ বা পরিবর্তন করতে লগইন/অ্যাকাউন্ট তৈরি করুন।';

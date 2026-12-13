@@ -604,3 +604,114 @@ body.dark-theme .home-search input { background: transparent; color: #ede9fe; bo
   box-shadow: 0 10px 22px rgba(37,99,235,.30);
 }
 .easy-gmail-btn:active { transform: scale(.99); }
+
+/* ===== v14: Dark Login + Settings Groups + Profile + Topbar + Floating Nav ===== */
+/* Dark theme-এ Login-ও dark purple */
+body.dark-theme #authScreen.auth-overlay {
+  background: linear-gradient(165deg, #2a1a4a 0%, #17102e 60%, #0d0a1f 100%);
+}
+body.dark-theme #authScreen.auth-overlay::before,
+body.dark-theme #authScreen.auth-overlay::after { border-color: rgba(124,58,237,.45); }
+body.dark-theme #authScreen .brand-mark.lg { background: #241a4d; color: #a78bfa; border-color: #3b2a63; }
+body.dark-theme #authScreen h1 { color: #ffffff; }
+body.dark-theme #authScreen .eyebrow { color: #a78bfa; }
+body.dark-theme #authScreen .muted { color: #a78bfa; }
+body.dark-theme #authScreen .tab-switch { background: #17102e; border-color: #3b2a63; }
+body.dark-theme #authScreen .tab-btn { color: #c4b5fd; }
+body.dark-theme #authScreen .tab-btn.active { background: linear-gradient(90deg, #7c3aed, #2563eb); color: #ffffff; }
+body.dark-theme #authScreen .fld input {
+  background: #17102e; border-color: #4c1d95; color: #ede9fe;
+  box-shadow: 0 10px 22px rgba(0,0,0,.30);
+}
+body.dark-theme #authScreen .fld input::placeholder { color: #8b7bb8; }
+body.dark-theme #authScreen .remember-row { color: #ede9fe; }
+body.dark-theme #authScreen .auth-row .link-btn { color: #93c5fd; }
+body.dark-theme #authScreen .google-btn { background: #ffffff; }
+body.dark-theme #authScreen .easy-gmail-box { background: #1e1540; border-color: #3b2a63; }
+body.dark-theme #authScreen .auth-divider { color: #a78bfa; }
+body.dark-theme #authScreen .compact-details summary { color: #a78bfa; }
+body.dark-theme .auth-theme-btn { background: #2a1a4a; color: #fde68a; border-color: #4c1d95; }
+
+/* Settings groups (demo style) */
+.set-group { margin: 16px 0; }
+.set-group-title { font-size: 15px; font-weight: 700; color: #4c1d95; margin: 0 2px 8px; }
+body.dark-theme .set-group-title { color: #c4b5fd; }
+.set-group-card {
+  background: #ffffff; border: 1px solid #e9e4ff; border-radius: 20px;
+  padding: 2px 14px; box-shadow: 0 8px 22px rgba(76,29,149,.10);
+}
+body.dark-theme .set-group-card { background: #1e1540; border-color: #3b2a63; }
+#settingsView .set-group-card .panel {
+  background: transparent; border: 0; border-left: 0; box-shadow: none;
+  margin: 0; padding: 12px 2px; border-bottom: 1px solid #eef2ff;
+}
+#settingsView .set-group-card .panel:last-child { border-bottom: 0; }
+body.dark-theme #settingsView .set-group-card .panel { border-bottom-color: #2a1a4a; }
+
+/* Profile */
+.profile-head { display: flex; align-items: center; gap: 12px; }
+.profile-avatar {
+  width: 64px; height: 64px; border-radius: 50%; flex-shrink: 0; overflow: hidden;
+  display: grid; place-items: center;
+  background: linear-gradient(135deg, #7c3aed, #2563eb); color: #ffffff;
+  font-size: 28px; font-weight: 800; box-shadow: 0 8px 18px rgba(76,29,149,.25);
+}
+.profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.profile-id { min-width: 0; }
+.profile-id strong { display: block; font-size: 17px; color: #312e81; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile-id small { color: #6b7280; font-size: 11px; overflow-wrap: anywhere; }
+body.dark-theme .profile-id strong { color: #ede9fe; }
+body.dark-theme .profile-id small { color: #a78bfa; }
+.profile-edit-btn { margin-left: auto; border-radius: 999px; flex-shrink: 0; }
+.profile-stats {
+  display: flex; gap: 10px; margin-top: 14px;
+  background: #eff6ff; border-radius: 16px; padding: 12px 8px; text-align: center;
+}
+.profile-stats > div { flex: 1; }
+.profile-stats b { display: block; font-size: 19px; color: #312e81; }
+.profile-stats span { font-size: 11px; color: #6b7280; }
+body.dark-theme .profile-stats { background: #17102e; }
+body.dark-theme .profile-stats b { color: #ede9fe; }
+body.dark-theme .profile-stats span { color: #a78bfa; }
+.profile-recent { display: grid; gap: 6px; }
+.profile-recent-row {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  background: #f5f3ff; border-radius: 12px; padding: 9px 12px; font-size: 12px; color: #312e81;
+}
+.profile-recent-row small { color: #6b7280; white-space: nowrap; }
+body.dark-theme .profile-recent-row { background: #17102e; color: #ede9fe; }
+
+/* Topbar icons */
+.net-pill {
+  min-width: 38px; height: 38px; border-radius: 50%; padding: 0;
+  display: grid; place-items: center;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); color: #ffffff;
+}
+.net-ico { font-size: 15px; line-height: 1; }
+.net-ico.offline { color: #f87171; font-weight: 900; font-size: 17px; }
+.lock-btn, .settings-top-btn { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; color: #ffffff; }
+.lock-btn { color: #fde68a; }
+
+/* Floating bottom nav (demo active-circle style) */
+body { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.bottom-nav {
+  left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom)); top: auto;
+  border-radius: 26px; border: 1px solid #e9e4ff;
+  box-shadow: 0 16px 36px rgba(76,29,149,.28);
+  padding: 8px 6px 7px; min-height: 68px;
+}
+body.dark-theme .bottom-nav { background: rgba(30,21,64,.97); border-color: #4c1d95; }
+.nav-item { padding-top: 0; overflow: visible; }
+.nav-item span { transition: transform .18s ease, background .18s ease; }
+.nav-item.active span {
+  width: 54px; height: 54px; margin-top: -26px; border-radius: 50%;
+  background: linear-gradient(135deg, #7c3aed, #2563eb); color: #ffffff;
+  display: grid; place-items: center; font-size: 24px;
+  border: 4px solid #ffffff; box-shadow: 0 12px 24px rgba(76,29,149,.38);
+}
+.nav-item.active small { color: #6d28d9; font-weight: 800; }
+body.dark-theme .nav-item.active span { border-color: #1e1540; }
+body.dark-theme .nav-item.active small { color: #a78bfa; }
+@media (min-width: 700px) {
+  .bottom-nav { left: 50%; right: auto; transform: translateX(-50%); width: min(92vw, 860px); }
+}
