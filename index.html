@@ -56,10 +56,17 @@
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 13 4 4 13 4 24s9 20 20 20 20-9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3l5.7-5.7C34.3 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.3-2.3 4.3-4.1 5.6l6.2 5.2C37.3 38.9 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg>
         <span>Google দিয়ে সাইন-ইন করুন</span>
       </button>
-      <p class="muted" style="margin:6px 0 0">বাটনে চাপলে Google-এর popup খুলবে — সেখানে অ্যাকাউন্ট বেছে নিন। প্রয়োজনে Google নিজেই আপনার ফোনে verification code / 2-step যাচাই চাইবে। প্রথমবারের জন্য নিচের ধাপে একবার Client ID দিন (একবারই লাগে)</p>
+      <p class="muted" style="margin:6px 0 0">বাটনে চাপলে Google-এর popup খুলবে — সেখানে অ্যাকাউন্ট বেছে নিন। প্রয়োজনে Google নিজেই আপনার ফোনে verification code / 2-step যাচাই চাইবে।</p>
       <div id="googleButtonWrap" style="display:flex;justify-content:center;margin-top:8px"></div>
+      <div class="easy-gmail-box">
+        <label class="fld" data-icon="✉️">সহজ পদ্ধতি — তোমার Gmail লেখো
+          <input id="easyGmailEmail" type="email" autocomplete="email" inputmode="email" placeholder="jemon: tomarname@gmail.com">
+        </label>
+        <button type="button" class="easy-gmail-btn" id="easyGmailBtn">Gmail দিয়ে চালু করুন</button>
+        <p class="muted" style="margin:7px 0 0">Client ID লাগবে না। Gmail লিখে বাটন চাপলেই এই ডিভাইসে অ্যাকাউন্ট খুলে/লগইন হয়ে যাবে। ডেটা এই ব্রাউজারে থাকে — অন্য ডিভাইসে নিতে Drive/JSON ব্যাকআপ লাগবে।</p>
+      </div>
       <details class="compact-details" id="googleSetupDetails" style="text-align:left;margin-top:8px">
-        <summary>Google সাইন-ইন চালু করুন (প্রথমবার — ২ মিনিট)</summary>
+        <summary>Advanced: আসল Google popup login চালু করুন (Client ID লাগে)</summary>
         <ol class="muted" style="margin:6px 0;padding-left:18px">
           <li><a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud Console</a>-এ যান (ফ্রি)</li>
           <li>Create Credentials → OAuth client ID → Web application বেছে নিন</li>
@@ -84,7 +91,7 @@
         <label class="fld" data-icon="👤">নাম বা প্রতিষ্ঠানের নাম *<input id="regName" autocomplete="name" placeholder="যেমন: রিদান ট্রেডস্"></label>
         <label class="fld" data-icon="✉️">জিমেইল / ইমেইল *<input id="regEmail" type="email" autocomplete="email" placeholder="name@gmail.com"></label>
         <label class="fld" data-icon="📱">মোবাইল নম্বর (ঐচ্ছিক)<input id="regPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01XXXXXXXXX"></label>
-        <label class="fld" data-icon="🔒">পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর) *<input id="regPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড দিন"><button type="button" class="pass-eye" data-target="regPass" aria-label="পাসওয়ার্ড দেখান/লুকান">👁️</button></label>
+        <label class="fld" data-icon="🔒">পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর) *<input id="regPass" type="password" autocomplete="new-password" placeholder="পাসওয়ার্ড দিন"><button type="button" class="pass-eye" data-target="regPass" aria-label="পাসওয়ার্ড দেখান/লুকান">👁️</button></label>
         <button type="submit" class="primary full" id="doRegisterBtn">অ্যাকাউন্ট তৈরি ও লগইন</button>
       </form>
       <div class="auth-divider"><span>অথবা</span></div>
@@ -407,6 +414,19 @@
         <div class="action-row">
           <button type="button" class="primary" id="savePinBtn">পিন সেভ করুন</button>
           <button type="button" class="secondary" id="lockAppNowSettingsBtn">এখনই লক করুন</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>🛡️ পাসওয়ার্ড বদলান</h2>
+        <p class="muted">পাসওয়ার্ড এখন hash করে রাখা হয় — সরাসরি পাসওয়ার্ড ডেটায় থাকে না। Easy Gmail অ্যাকাউন্টে পাসওয়ার্ড না থাকলে প্রথমবার এখান থেকে পাসওয়ার্ড সেট করুন (বর্তমান পাসওয়ার্ড লাগবে না)।</p>
+        <div class="form-grid">
+          <label>বর্তমান পাসওয়ার্ড<input id="changePassCurrent" type="password" autocomplete="current-password" placeholder="আগের পাসওয়ার্ড (থাকলে)"></label>
+          <label>নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)<input id="changePassNew" type="password" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড"></label>
+        </div>
+        <label>নতুন পাসওয়ার্ড আবার লিখুন<input id="changePassConfirm" type="password" autocomplete="new-password" placeholder="আবার একই পাসওয়ার্ড"></label>
+        <div class="action-row">
+          <button type="button" class="primary" id="saveNewPasswordBtn">পাসওয়ার্ড সংরক্ষণ করুন</button>
         </div>
       </div>
 

@@ -577,25 +577,56 @@
   $('tabLogin').addEventListener('click', () => showAuthTab('login'));
   $('tabRegister').addEventListener('click', () => showAuthTab('register'));
 
-  $('registerForm').addEventListener('submit', (e) => {
+  /* -------- Account Safety: password hash + 1 Gmail = 1 account -------- */
+  function findAccountByEmail(email) {
+    const target = String(email || '').trim().toLowerCase();
+    if (!target) return null;
+    return accounts.find((a) => a.email && a.email.toLowerCase() === target) || null;
+  }
+  async function makePasswordHash(pass) {
+    try {
+      if (window.crypto && crypto.subtle) {
+        const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(pass)));
+        const hex = Array.from(new Uint8Array(buf)).map((b) => b.toString(16).padStart(2, '0')).join('');
+        return 'sha256:' + hex;
+      }
+    } catch { /* fall through */ }
+    return 'plain:' + String(pass);
+  }
+  async function verifyAccountPassword(acc, pass) {
+    if (!acc || !pass) return false;
+    if (acc.passHash) {
+      return (await makePasswordHash(pass)) === acc.passHash;
+    }
+    if (acc.pass) {
+      if (acc.pass !== pass) return false;
+      acc.passHash = await makePasswordHash(pass);
+      acc.pass = '';
+      saveAccounts();
+      return true;
+    }
+    return false;
+  }
+
+  $('registerForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = $('regName').value.trim();
     const email = $('regEmail').value.trim().toLowerCase();
     const phone = normalizePhone($('regPhone').value);
     const pass = $('regPass').value;
-    if (!name || !email || pass.length < 4) {
-      return toast('নাম, জিমেইল এবং অন্তত ৪ অক্ষরের পাসওয়ার্ড দিন');
+    if (!name || !email || pass.length < 6) {
+      return toast('নাম, জিমেইল এবং অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন');
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return toast('সঠিক ইমেইল ঠিকানা দিন');
     }
-    if (accounts.some((a) => a.email === email)) {
-      return toast('এই জিমেইল দিয়ে আগে থেকেই অ্যাকাউন্ট আছে');
+    if (findAccountByEmail(email)) {
+      return toast('এই Gmail দিয়ে আগে থেকেই অ্যাকাউন্ট আছে — লগইন করুন বা একই Gmail দিয়ে চালু করুন');
     }
     if (phone && accounts.some((a) => normalizePhone(a.phone) === phone)) {
       return toast('এই মোবাইল নম্বর দিয়ে আগে থেকেই অ্যাকাউন্ট আছে');
     }
-    const acc = { id: id(), name, email, phone, pass };
+    const acc = { id: id(), name, email, phone, pass: '', passHash: await makePasswordHash(pass) };
     accounts.push(acc);
     saveAccounts();
     guestMode = false;
@@ -611,7 +642,7 @@
     toast('অ্যাকাউন্ট তৈরি ও লগইন সফল হয়েছে');
   });
 
-  $('loginForm').addEventListener('submit', (e) => {
+  $('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const rawIdent = $('loginId').value.trim();
     const identLower = rawIdent.toLowerCase();
@@ -620,9 +651,9 @@
     const acc = accounts.find((a) => {
       const matchEmail = a.email && a.email.toLowerCase() === identLower;
       const matchPhone = a.phone && identPhone && normalizePhone(a.phone) === identPhone;
-      return (matchEmail || matchPhone) && a.pass && a.pass === pass;
+      return matchEmail || matchPhone;
     });
-    if (!acc) return toast('জিমেইল/ফোন বা পাসওয়ার্ড সঠিক নয়');
+    if (!acc || !(await verifyAccountPassword(acc, pass))) return toast('জিমেইল/ফোন বা পাসওয়ার্ড সঠিক নয়');
     guestMode = false;
     currentUserId = acc.id;
     setSession(acc.id);
@@ -650,7 +681,7 @@
   const GOOGLE_CLIENT_ID_KEY = 'amar-hisheb-google-client-id';
   const DRIVE_SYNC_KEY = 'amar-hisheb-drive-sync-v1';
   const DRIVE_FILE_NAME = 'amar-hisheb-backup.json';
-  const DEFAULT_GOOGLE_CLIENT_ID = 'YOUR_CLIENT_ID.apps.googleusercontent.com';
+  const DEFAULT_GOOGLE_CLIENT_ID = '51108463021-4ad069tsga785877ua37bp6h9ree7ns8.apps.googleusercontent.com';
   function getGoogleClientId() {
     try {
       const saved = localStorage.getItem(GOOGLE_CLIENT_ID_KEY);
@@ -803,6 +834,46 @@
     }
   });
 
+  /* -------- Easy Gmail Login (Client ID ছাড়া, এই ডিভাইসের জন্য) -------- */
+  function loginWithEasyEmail(rawEmail) {
+    const email = String(rawEmail || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return toast('সঠিক Gmail/ইমেইল লিখুন (jemon: naam@gmail.com)');
+    }
+    let acc = accounts.find((a) => a.email && a.email.toLowerCase() === email);
+    if (acc && (acc.pass || acc.passHash)) {
+      return toast('এই ইমেইল দিয়ে পাসওয়ার্ড অ্যাকাউন্ট আছে — নিচে পাসওয়ার্ড দিয়ে লগইন করুন');
+    }
+    if (!acc) {
+      acc = {
+        id: id(),
+        name: email.split('@')[0],
+        email,
+        phone: '',
+        pass: '',
+        google: true,
+        easy: true,
+        created: dateNow()
+      };
+      accounts.push(acc);
+      saveAccounts();
+    }
+    guestMode = false;
+    currentUserId = acc.id;
+    setSession(acc.id);
+    db = loadUserDb(acc.id);
+    try { localStorage.setItem('amar-hisheb-remember-id', email); } catch { /* ignore */ }
+    clearAuthForms();
+    showAuth(false);
+    nav('dashboardView');
+    initSessionUI();
+    toast('Gmail দিয়ে চালু হয়েছে — স্বাগতম, ' + acc.name);
+  }
+  $('easyGmailBtn')?.addEventListener('click', () => loginWithEasyEmail($('easyGmailEmail')?.value || ''));
+  $('easyGmailEmail')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); loginWithEasyEmail(e.target.value); }
+  });
+
   /* -------- Google Drive Backup Sync (appDataFolder) -------- */
   function driveSyncEnabled() {
     try { return localStorage.getItem(DRIVE_SYNC_KEY) === '1'; } catch { return false; }
@@ -820,15 +891,32 @@
     if (!window.google || !google.accounts || !google.accounts.oauth2) return null;
     driveTokenClient = google.accounts.oauth2.initTokenClient({
       client_id: getGoogleClientId(),
-      scope: 'https://www.googleapis.com/auth/drive.appdata',
-      callback: (resp) => {
-        if (resp.error) {
+      scope: 'openid email profile https://www.googleapis.com/auth/drive.appdata',
+      callback: async (resp) => {
+        if (resp.error || !resp.access_token) {
           console.error(resp);
           updateDriveSyncStatus('Drive অনুমতি পাওয়া যায়নি — আবার চেষ্টা করুন।');
           return;
         }
-        driveAccessToken = resp.access_token || '';
+        driveAccessToken = resp.access_token;
         driveTokenExpiry = Date.now() + ((resp.expires_in || 3600) * 1000);
+        const acc = getCurrentAccount();
+        if (acc && acc.email) {
+          try {
+            const infoRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+              headers: { Authorization: 'Bearer ' + resp.access_token }
+            });
+            if (infoRes.ok) {
+              const profile = await infoRes.json();
+              if (profile.email && profile.email.toLowerCase() !== acc.email.toLowerCase()) {
+                driveAccessToken = '';
+                driveTokenExpiry = 0;
+                updateDriveSyncStatus('⚠️ Drive অ্যাকাউন্ট (' + profile.email + ') তোমার অ্যাকাউন্ট Gmail (' + acc.email + ')-এর সাথে মেলে না — Drive backup বন্ধ রাখা হয়েছে। একই Gmail দিয়ে আবার চালু করুন।');
+                return toast('Drive Gmail তোমার অ্যাকাউন্ট Gmail-এর সাথে মেলেনি');
+              }
+            }
+          } catch (e) { console.error(e); }
+        }
         try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
         uploadBackupToDrive().then((ok) => {
           updateDriveSyncStatus(ok ? '✔ Drive-এ ব্যাকআপ আপলোড হয়েছে (' + new Date().toLocaleString('bn-BD') + ')' : 'Drive আপলোড ব্যর্থ — অনলাইন আছেন কিনা দেখুন');
@@ -899,7 +987,10 @@
     }, 1500);
   }
   window.addEventListener('online', () => scheduleDriveSync());
-  $('driveSyncBtn')?.addEventListener('click', () => requestDriveToken(true));
+  $('driveSyncBtn')?.addEventListener('click', async () => {
+    if (!(await requireAccount('Drive ব্যাকআপ চালু করা'))) return;
+    requestDriveToken(true);
+  });
   $('driveSyncNowBtn')?.addEventListener('click', async () => {
     if (!(await requireAccount('Drive ব্যাকআপ'))) return;
     if (driveAccessToken && Date.now() < driveTokenExpiry) {
@@ -974,7 +1065,7 @@
       toast('ব্যাকআপ ফাইলটি সঠিক নয়');
     }
   });
-  $('restoreAccountForm').addEventListener('submit', (e) => {
+  $('restoreAccountForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!pendingAuthRestore) return closeDialog('restoreAccountDialog');
     const name = $('restAccName').value.trim();
@@ -987,19 +1078,20 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return toast('সঠিক ইমেইল ঠিকানা দিন');
     }
-    let targetAcc = accounts.find((a) => a.email === email);
+    let targetAcc = findAccountByEmail(email);
     if (targetAcc) {
-      if (targetAcc.pass !== pass) {
+      if (!(await verifyAccountPassword(targetAcc, pass))) {
         return toast('এই ইমেইলের আগের অ্যাকাউন্টের পাসওয়ার্ড সঠিক নয়');
       }
       targetAcc.name = name;
       if (phone) targetAcc.phone = phone;
       saveAccounts();
     } else {
+      if (pass.length < 6) return toast('নতুন অ্যাকাউন্টের পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন');
       if (phone && accounts.some((a) => normalizePhone(a.phone) === phone)) {
         return toast('এই মোবাইল নম্বর দিয়ে আগে থেকেই অ্যাকাউন্ট আছে');
       }
-      targetAcc = { id: id(), name, email, phone, pass };
+      targetAcc = { id: id(), name, email, phone, pass: '', passHash: await makePasswordHash(pass) };
       accounts.push(targetAcc);
       saveAccounts();
     }
@@ -1144,12 +1236,12 @@
     closeDialog('pinResetDialog');
     logoutToAuth();
   });
-  $('pinResetForm').addEventListener('submit', (e) => {
+  $('pinResetForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const acc = getCurrentAccount();
     if (!acc) return logoutToAuth();
     const pass = $('pinResetPass').value;
-    if (pass !== acc.pass) return toast('অ্যাকাউন্টের পাসওয়ার্ড সঠিক নয়');
+    if (!(await verifyAccountPassword(acc, pass))) return toast('অ্যাকাউন্টের পাসওয়ার্ড সঠিক নয়');
     db.security.pinEnabled = false;
     db.security.pinCode = '';
     pinAttempts = 0;
@@ -1206,6 +1298,28 @@
     save();
     if (db.security.pinEnabled) rememberPinUnlock();
     toast(db.security.pinEnabled ? 'সিকিউরিটি পিন লক চালু হয়েছে' : 'পিন লক বন্ধ করা হয়েছে');
+  });
+  $('saveNewPasswordBtn')?.addEventListener('click', async () => {
+    if (!(await requireAccount('পাসওয়ার্ড বদলানো'))) return;
+    const acc = getCurrentAccount();
+    if (!acc) return toast('লগইন করা নেই');
+    const current = $('changePassCurrent').value;
+    const next = $('changePassNew').value;
+    const confirm = $('changePassConfirm').value;
+    const hasPassword = !!(acc.pass || acc.passHash);
+    if (hasPassword && !(await verifyAccountPassword(acc, current))) {
+      return toast('বর্তমান পাসওয়ার্ড সঠিক নয়');
+    }
+    if (next.length < 6) return toast('নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষর দিন');
+    if (next !== confirm) return toast('দুটি নতুন পাসওয়ার্ড এক হতে হবে');
+    if (hasPassword && next === current) return toast('পুরনো পাসওয়ার্ডই আবার দেওয়া হয়েছে — অন্য পাসওয়ার্ড দিন');
+    acc.passHash = await makePasswordHash(next);
+    acc.pass = '';
+    saveAccounts();
+    $('changePassCurrent').value = '';
+    $('changePassNew').value = '';
+    $('changePassConfirm').value = '';
+    toast('পাসওয়ার্ড বদলানো হয়েছে');
   });
 
   /* -------- Gmail & Wi-Fi Scheduled Auto-Backup -------- */

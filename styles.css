@@ -592,3 +592,15 @@ body.dark-theme .home-search input { background: transparent; color: #ede9fe; bo
 #authScreen .compact-details summary { color: #2563eb; }
 #authScreen .secondary { background: rgba(255,255,255,.9); }
 #authScreen .auth-hint { background: #eff6ff; }
+.easy-gmail-box {
+  background: rgba(255,255,255,.88); border: 1px solid #dbeafe; border-radius: 20px;
+  padding: 12px 14px; margin-top: 12px; text-align: left;
+  box-shadow: 0 10px 24px rgba(37,99,235,.10);
+}
+.easy-gmail-btn {
+  width: 100%; border: 0; border-radius: 999px; padding: 13px 16px; margin-top: 10px;
+  background: linear-gradient(90deg, #3b82f6, #1d4ed8); color: #ffffff;
+  font: inherit; font-weight: 700; font-size: 14px; cursor: pointer;
+  box-shadow: 0 10px 22px rgba(37,99,235,.30);
+}
+.easy-gmail-btn:active { transform: scale(.99); }

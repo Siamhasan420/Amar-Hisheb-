@@ -1,11 +1,17 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 10
+Update Serial: 13
 Date: 2026-12-13
-Cache version: amar-hisheb-cache-v10
+Cache version: amar-hisheb-cache-v13
 
-Demo design (Student Portal Home + soft-blue Login) অনুসরণ করে redesign:
-1. Login page: হালকা নীল soft background-এ decorative circle, সাদা squircle logo tile, বড় Welcome heading, icon-সহ pill input (👤/🔒/✉️/📱), password eye 👁️ toggle, Remember Me checkbox, Forgot Password লিংক, বড় নীল gradient Login বাটন ডানদিকে arrow circle-সহ, Google বাটন এখন demo-র social বাটনের মতো সাদা squircle-এ G লোগোসহ, উপরে-ডানে 🌙 থিম বাটন
-2. Home page: purple-to-blue gradient header (নিচে গোল কোণা), ☰ মেনু বাটন, "স্বাগতম, <নাম> 👋" greeting, সাদা pill search bar (পণ্য খুঁজলে Enter-এ পণ্য পেজে যায়), দ্রুত কাজ এখন pastel রঙের কার্ড — প্রতিটায় রঙিন গোল icon (purple/orange/blue/green/pink/yellow), bold লেবেল আর ডানে › চিহ্ন
-3. আগের সব ফিচার/ফাংশন আগের মতোই আছে (Google login, Customize Shortcut, PIN, Drive backup, Light/Dark theme) — শুধু চেহারা বদলেছে
+এই update-এ যা আছে:
+- তোমার দেওয়া Google Client ID (51108463021-…apps.googleusercontent.com) app-এর code-এ default হিসেবে বসানো হয়েছে
+- এখন কোনো ডিভাইসে Client ID paste করতে হবে না — login screen-এর Google বাটনে চাপলেই Google popup খুলবে (origin ঠিক থাকলে)
+- একই Client ID দিয়ে Drive backup-ও সরাসরি কাজ করবে (Settings → Drive চালু করুন)
+- Settings/লগইন স্ক্রিনের Client ID ঘরগুলো আগের মতোই আছে — ভবিষ্যতে Client ID বদলাতে চাইলে সেখানে নতুনটা দিলে সেটাই ব্যবহার হবে
 
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন।
+শর্ত (Google Console-এ তোমাকে নিশ্চিত করতে হবে):
+1. OAuth client "Amar Hisheb"-এর Authorized JavaScript origins-এ https://siamhasan420.github.io থাকতে হবে — না থাকলে popup-এ origin mismatch error আসবে
+2. Consent screen Testing mode-এ থাকলে শুধু test user Gmail-গুলো login করতে পারবে — সবার জন্য Audience → Publish app করতে হবে
+3. Client ID public identifier (password নয়), তাই code-এ থাকা স্বাভাবিক। তবু কখনো চাইলে Console থেকে client delete করে নতুন বানানো যাবে
+
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন। তারপর login screen-এ Google বাটন টেস্ট করুন (Brave হলে popup-এর জন্য Shields বন্ধ করতে হতে পারে)।
