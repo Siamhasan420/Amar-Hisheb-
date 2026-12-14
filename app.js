@@ -364,7 +364,7 @@
   });
 
   /* -------- Customize Shortcut (Home quick actions + Bottom Nav) -------- */
-  const QUICK_CUSTOM_KEY = 'amar-hisheb-quick-custom-v1';
+  const QUICK_CUSTOM_KEY = 'amar-hisheb-quick-custom-v2';
   const QUICK_HIDDEN_KEY = 'amar-hisheb-quick-hidden-v1';
   const NAV_HIDDEN_KEY = 'amar-hisheb-nav-hidden-v1';
   const DEFAULT_NAV_HIDDEN = ['customersView', 'expensesView', 'reportsView'];
@@ -1470,6 +1470,10 @@
     const sel = $('themeSelect');
     if (sel) sel.value = isDark ? 'dark' : 'light';
     if ($('menuThemeValue')) $('menuThemeValue').textContent = isDark ? 'Dark' : 'Light';
+    const knob = $('themeKnob');
+    if (knob) knob.textContent = isDark ? '🌙' : '☀️';
+    if ($('themeToggleLabel')) $('themeToggleLabel').textContent = isDark ? 'Dark Mode' : 'Light Mode';
+    if ($('themeToggleBtn')) $('themeToggleBtn').classList.toggle('dark-on', isDark);
     try { localStorage.setItem(THEME_KEY, isDark ? 'dark' : 'light'); } catch { /* ignore */ }
   }
   try {
@@ -2013,6 +2017,19 @@
       document.querySelector('[data-open-section="recent"]')?.click();
     }, 80);
   });
+  $('themeToggleBtn')?.addEventListener('click', () => {
+    applyTheme(document.body.classList.contains('dark-theme') ? 'light' : 'dark');
+  });
+  $('homeRecentBtn')?.addEventListener('click', () => {
+    const listEl = $('recentDialogList');
+    if (listEl) {
+      const items = (db.activity || []).slice(-10).reverse();
+      listEl.innerHTML = items.length
+        ? items.map((a) => '<div class="profile-recent-row"><span>' + esc(a.text) + '</span><small>' + esc(fmtDate(a.date)) + '</small></div>').join('')
+        : '<div class="muted">এখনো কোনো কার্যক্রম নেই</div>';
+    }
+    openDialog('recentDialog');
+  });
 
   function renderSettingsInputs() {
     refreshProfileCard();
@@ -2198,14 +2215,21 @@
       : '<div class="empty">এখনো খরচ নেই।</div>';
 
     const recentEl = $('recentList');
-    if (db.activity.length) {
-      recentEl.className = 'draft';
-      recentEl.innerHTML = db.activity.slice(-6).reverse().map((a) => `
-        <div class="draft-row"><span>${esc(a.text)}</span><small>${fmtDate(a.date)}</small></div>
-      `).join('');
-    } else {
-      recentEl.className = 'empty';
-      recentEl.textContent = 'এখনো কোনো কার্যক্রম নেই।';
+    if ($('homeRecentLatest')) {
+      $('homeRecentLatest').textContent = db.activity.length
+        ? db.activity[db.activity.length - 1].text
+        : 'সাম্প্রতিক কার্যক্রম দেখুন';
+    }
+    if (recentEl) {
+      if (db.activity.length) {
+        recentEl.className = 'draft';
+        recentEl.innerHTML = db.activity.slice(-6).reverse().map((a) => `
+          <div class="draft-row"><span>${esc(a.text)}</span><small>${fmtDate(a.date)}</small></div>
+        `).join('');
+      } else {
+        recentEl.className = 'empty';
+        recentEl.textContent = 'এখনো কোনো কার্যক্রম নেই।';
+      }
     }
 
     const allSalesTotal = round2(db.sales.reduce((a, s) => a + Number(s.total || 0), 0));

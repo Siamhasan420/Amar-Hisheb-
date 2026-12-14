@@ -1,11 +1,15 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 20
+Update Serial: 21
 Date: 2026-12-14
-Cache version: amar-hisheb-cache-v20
+Cache version: amar-hisheb-cache-v21
 
-এই update থেকে zip-এর ভিতরের গঠন বদলানো হয়েছে:
-- Zip-এর ভিতরে একটাই ফোল্ডার থাকবে, নাম শুধু "v20" (পরের update-এ v21, v22... এভাবে বাড়বে)
-- ওই ফোল্ডারের ভিতরে সব ফাইল: index.html, app.js, styles.css, sw.js, manifest.webmanifest, README.md, VERSION.txt এবং assets/ ফোল্ডার (logo ও icons)
-- কোড v19-এর মতোই (embedded logo/iconsসহ), শুধু cache v20 করা হয়েছে যাতে ব্রাউজার নতুন version পায়
+এই update-এ ঠিক করা হয়েছে (ভালোভাবে যাচাই করে):
+1. Home-এ logo সাজানো: topbar/login/PIN brand mark-এ এখন পুরো আসল logo (squircle) edge-to-edge বসে — সাদা ফাঁকা জায়গা নাই, object-fit cover
+2. Icon-এর background সমস্যা ঠিক: icon sheet-এর checkerboard background এখন border থেকে flood-fill করে পুরোপুরি transparent করা হয়েছে (আগের threshold-এ সাদা checker থেকে যাওয়ায় আবছা box দেখাত)। Dark ও light দুই background-এ composite করে যাচাই করা হয়েছে। কোনো icon-এ আর checker/noise box দেখাবে না
+3. "＋ পণ্য যোগ"-এ icon না থাকার কারণ: আগের Customize Shortcut-এ সেভ করা পুরনো emoji icon (＋) ছবির উপরে বসে যাচ্ছিল। Shortcut custom key v2 করা হয়েছে — পুরনো সেভ করা emoji বাতিল, এখন সব quick button-এ আসল icon ছবি দেখাবে
+4. Home থেকে খোলা "সাম্প্রতিক কার্যক্রম" প্যানেল সরানো হয়েছে। ওর জায়গায় সোনালি ↩ arrow icon-সহ Recent বাটন — চাপ দিলে dialog-এ সাম্প্রতিক কার্যক্রমের তালিকা খুলবে, বাটনে সর্বশেষ কার্যক্রমের লেখাও দেখাবে
+5. Theme বদলানো sun/moon pill toggle (demo ছবির মতো): ☀️ বামে, 🌙 knob ডানে (dark) — চাপ দিলে slide হয়ে Light/Dark বদলায়
 
-GitHub Pages-এ update করতে: zip extract করে "v20" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন (ফোল্ডারের ভিতরের ফাইলগুলো repo root-এ রাখুন, assets ফোল্ডারসহ), তারপর hard refresh দিন।
+যাচাই: JS syntax OK, manifest OK, পুরো HTML-এ div open/close 170/170 সমান, embed করা ২২টা ছবিই valid PNG (corner transparent, center opaque)।
+
+GitHub Pages-এ update করতে: zip extract করে "v21" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন (assets ফোল্ডারসহ), তারপর hard refresh দিন।

@@ -864,3 +864,54 @@ body.dark-theme .settings-meta { background: rgba(255,255,255,.06); }
 body.dark-theme .set-menu-label { color: #ede9fe; }
 .set-menu-sub { font-size: 12px; color: #94a3b8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .set-menu-chev { margin-left: auto; font-size: 22px; }
+
+/* ===== v21: Logo Cover + Recent Button + Theme Pill ===== */
+.brand-mark .brand-logo-img, .brand-mark.lg .brand-logo-img {
+  object-fit: cover;
+  width: 100%; height: 100%;
+}
+.brand-mark { padding: 0; background: transparent; }
+.brand-mark.lg { padding: 0; }
+.auth-card .brand-mark.lg { background: transparent; }
+.recent-home-btn {
+  display: flex; align-items: center; gap: 13px; width: 100%;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.recent-home-ico {
+  width: 52px; height: 52px; border-radius: 16px; flex-shrink: 0;
+  display: grid; place-items: center;
+  background: linear-gradient(145deg, #fef3c7, #ffedd5);
+  box-shadow: inset 0 0 0 1px rgba(245,158,11,.35);
+}
+.recent-home-texts { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.recent-home-texts strong { font-size: 16px; color: #312e81; }
+body.dark-theme .recent-home-texts strong { color: #ede9fe; }
+.recent-home-texts small { color: #6b7280; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+body.dark-theme .recent-home-texts small { color: #a78bfa; }
+.theme-pill-toggle {
+  position: relative; display: flex; align-items: center;
+  width: 224px; max-width: 100%; height: 56px; border-radius: 999px;
+  background: #17102e; border: 2px solid #312e81;
+  cursor: pointer; font: inherit; margin: 4px 0 2px; padding: 0;
+  box-shadow: 0 10px 24px rgba(0,0,0,.25);
+  transition: background .25s ease, border-color .25s ease;
+}
+.theme-pill-toggle:not(.dark-on) { background: linear-gradient(90deg, #fef3c7, #ffedd5); border-color: #f59e0b; }
+.theme-pill-sun { position: absolute; left: 15px; font-size: 21px; line-height: 1; }
+.theme-pill-knob {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 44px; height: 44px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3b4a8f, #1e2a5a);
+  display: grid; place-items: center; font-size: 21px;
+  box-shadow: 0 0 14px rgba(96,165,250,.55), inset 0 0 0 2px rgba(255,255,255,.18);
+  transition: right .25s ease, left .25s ease, background .25s ease;
+}
+.theme-pill-toggle:not(.dark-on) .theme-pill-knob {
+  right: auto; left: 6px;
+  background: radial-gradient(circle at 35% 35%, #fff7ed, #fed7aa);
+  box-shadow: 0 0 14px rgba(245,158,11,.5), inset 0 0 0 2px rgba(255,255,255,.5);
+}
+.theme-pill-label {
+  position: absolute; left: 52px; font-size: 13px; font-weight: 700; color: #fde68a;
+}
+.theme-pill-toggle:not(.dark-on) .theme-pill-label { color: #92400e; left: 58px; }
