@@ -1,25 +1,11 @@
-const CACHE = 'amar-hisheb-cache-v22';
+const CACHE = 'amar-hisheb-cache-v23';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './firebase-auth.js',
-  './manifest.webmanifest',
-  './assets/logo.png',
-  './assets/logo-mark.png',
-  './assets/icons/dashboard.png',
-  './assets/icons/products.png',
-  './assets/icons/sales.png',
-  './assets/icons/order.png',
-  './assets/icons/delivery.png',
-  './assets/icons/customer.png',
-  './assets/icons/supplier.png',
-  './assets/icons/purchase-return.png',
-  './assets/icons/cashbook.png',
-  './assets/icons/expense.png',
-  './assets/icons/report.png',
-  './assets/icons/hisab.png'
+  './manifest.webmanifest'
 ];
 
 self.addEventListener('install', (e) => {
@@ -43,7 +29,6 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Page navigation: online হলে fresh, offline হলে cached app
   if (e.request.mode === 'navigate') {
     e.respondWith(
       fetch(e.request)
@@ -59,7 +44,6 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Static assets (CSS/JS/logo/icons): cache-first, offline-এও কাজ করবে
   e.respondWith(
     caches.match(e.request).then((cached) => {
       if (cached) return cached;

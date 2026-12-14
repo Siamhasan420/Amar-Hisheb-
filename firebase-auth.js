@@ -7,12 +7,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyDCc_BN0PPXC7yNq6pH_jZ4klI8-QvjubE",
+  apiKey: "AIzaSyCfyoZzlKvd7DSuDXeTGR9w112MzNC-uZs",
   authDomain: "amar-hisheb-9c78f.firebaseapp.com",
   projectId: "amar-hisheb-9c78f",
   storageBucket: "amar-hisheb-9c78f.firebasestorage.app",
   messagingSenderId: "230573264956",
-  appId: "1:230573264956:android:0a53b3760338b02e747339"
+  appId: "1:230573264956:web:4f1012d86e269664747339"
 };
 
 try {

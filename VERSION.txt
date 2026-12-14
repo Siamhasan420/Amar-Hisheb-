@@ -1,19 +1,15 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 22
+Update Serial: 23
 Date: 2026-12-14
-Cache version: amar-hisheb-cache-v22
+Cache version: amar-hisheb-cache-v23
 
 এই update-এ যা আছে:
-- Firebase Auth যোগ করা হয়েছে (google-services.json থেকে config: project amar-hisheb-9c78f)
-- নতুন ফাইল firebase-auth.js: Google popup sign-in করে verified profile (email/name/photo/uid) আনে; Drive appdata scope-এর token-ও নেয় যাতে Drive backup এক consent-এই চালু থাকে
-- Login screen-এর Google বাটন এখন প্রথমে Firebase দিয়ে login করে; Firebase fail করলে আগের Client ID (OAuth token) পদ্ধতি fallback হিসেবে চেষ্টা করে
-- Firebase UID কোডে hardcode করা হয়নি — login করলেই Firebase থেকে আসে এবং অ্যাকাউন্টে firebaseUid হিসেবে save হয় (1 Gmail = 1 account, cross-device একই UID)
-- Firebase দিয়ে login হলে Drive auto-backup চালু থাকে: অনলাইন হলেই ওই Gmail-এর Drive-এ backup upload হবে
+- Firebase Web app config বসানো হয়েছে (web appId 1:...:web:..., web API key) — android appId/key বাতিল
+- ১৪টা 404 asset-এর সমাধান: Service Worker-এ শুধু আসল ৬টা ফাইল cache করা হয় (assets/* রেফারেন্স বাদ); manifest icons-এ এখন embed করা ছোট PNG (data URI) — GitHub-এ assets ফোল্ডার না থাকলেও PWA icon দেখাবে, কোনো 404 হবে না
+- বাকি সব (embedded logo/icons, Recent button, sun/moon theme pill, Firebase Google login + Drive backup) আগের মতোই আছে
 
-Firebase Console-এ তোমাকে করতে হবে:
-1. Authentication → Sign-in method → Google enable আছে কিনা নিশ্চিত করো
-2. Authentication → Settings → Authorized domains-এ siamhasan420.github.io add করো (এটা ছাড়া popup-এ unauthorized-domain error আসবে)
-3. Project Settings → Your apps → Web (</>) app register করে web appId পেলে firebase-auth.js-এ appId-টা web-এরটা বসাও (এখন android appId দেওয়া আছে, সাধারণত চলবে; web appId হলে বেশি নির্ভুল)
-4. Brave-এ popup block হলে Shields বন্ধ করে চেষ্টা করো
+Firebase Console-এ দুটো কাজ বাকি আছে (আপডেট/upload-এর আগে করুন):
+1. Authentication → Sign-in method → Google → Enable
+2. Authentication → Settings → Authorized domains → siamhasan420.github.io add
 
-GitHub Pages-এ update করতে: zip extract করে "v22" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন (firebase-auth.js ফাইলটাসহ), তারপর hard refresh দিন।
+GitHub Pages-এ update করতে: zip extract করে "v23" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন, তারপর hard refresh দিন।
