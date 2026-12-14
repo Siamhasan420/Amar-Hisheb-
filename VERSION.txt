@@ -1,13 +1,11 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 18
+Update Serial: 20
 Date: 2026-12-14
-Cache version: amar-hisheb-cache-v18
+Cache version: amar-hisheb-cache-v20
 
-এই update-এ যা আছে:
-- তোমার ফোল্ডার "Logo And demo's" থেকে পাওয়া আসল ছবিগুলোই ব্যবহার করা হয়েছে (আগের বানানো SVG logo/icon সরিয়ে দেওয়া হয়েছে):
-  1. Exact logo (notebook + calculator + Amar Hisheb squircle): assets/logo.png — splash screen (zoom-out animation), topbar/login/PIN brand mark-এর জন্য উপরের অংশ crop করে assets/logo-mark.png, favicon ও PWA icon হিসেবে
-  2. ১২টা category icon sheet থেকে প্রতিটা icon crop করে (নিচের বাংলা label বাদে, checker background transparent করে) assets/icons/*.png হিসেবে:
-     dashboard (হোম nav), products (পণ্য nav+quick), sales (বিক্রি nav+quick), order (অর্ডার nav+quick), delivery (অর্ডার পেজের শিরোনাম), customer (বাকি জমা quick), supplier (দোকানদার nav), purchase-return (পণ্য পেজের শিরোনাম), cashbook (খরচ পেজের শিরোনাম), expense (খরচ nav+quick), report (রিপোর্ট nav+quick), hisab (welcome-এ ৳-এর জায়গায়)
-  3. Offline/Online: Service Worker v18-এ logo ও সব icon cache-এ থাকবে — online হলে fresh version, offline হলে cache থেকে পুরো app চলবে
+এই update থেকে zip-এর ভিতরের গঠন বদলানো হয়েছে:
+- Zip-এর ভিতরে একটাই ফোল্ডার থাকবে, নাম শুধু "v20" (পরের update-এ v21, v22... এভাবে বাড়বে)
+- ওই ফোল্ডারের ভিতরে সব ফাইল: index.html, app.js, styles.css, sw.js, manifest.webmanifest, README.md, VERSION.txt এবং assets/ ফোল্ডার (logo ও icons)
+- কোড v19-এর মতোই (embedded logo/iconsসহ), শুধু cache v20 করা হয়েছে যাতে ব্রাউজার নতুন version পায়
 
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন, assets/icons ফোল্ডারসহ), তারপর hard refresh দিন।
+GitHub Pages-এ update করতে: zip extract করে "v20" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন (ফোল্ডারের ভিতরের ফাইলগুলো repo root-এ রাখুন, assets ফোল্ডারসহ), তারপর hard refresh দিন।
