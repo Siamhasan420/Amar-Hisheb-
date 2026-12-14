@@ -1,9 +1,10 @@
-const CACHE = 'amar-hisheb-cache-v21';
+const CACHE = 'amar-hisheb-cache-v22';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './firebase-auth.js',
   './manifest.webmanifest',
   './assets/logo.png',
   './assets/logo-mark.png',

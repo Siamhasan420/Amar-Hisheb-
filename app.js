@@ -741,6 +741,7 @@
       if (profile.picture) acc.picture = profile.picture;
       if (profile.name && !acc.name) acc.name = profile.name;
     }
+    if (profile.uid) acc.firebaseUid = profile.uid;
     saveAccounts();
     guestMode = false;
     currentUserId = acc.id;
@@ -821,6 +822,37 @@
   }
 
   $('googleLoginBtn')?.addEventListener('click', async () => {
+    // 1) Firebase Auth (Google popup) — configured হলে প্রথমে এটা
+    let fbFn = null;
+    for (let i = 0; i < 30; i++) {
+      if (typeof window.signInWithGoogleFirebase === 'function') { fbFn = window.signInWithGoogleFirebase; break; }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    if (fbFn) {
+      try {
+        const profile = await fbFn();
+        if (profile && profile.email) {
+          if (window.__amarDriveToken && window.__amarDriveToken.access_token) {
+            driveAccessToken = window.__amarDriveToken.access_token;
+            driveTokenExpiry = window.__amarDriveToken.expires_at || (Date.now() + 55 * 60 * 1000);
+            try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
+          }
+          loginWithGoogleProfile(profile);
+          scheduleDriveSync();
+          return;
+        }
+      } catch (e) {
+        console.error('Firebase Google sign-in failed', e);
+        if (e && e.code === 'auth/unauthorized-domain') {
+          return toast('Firebase Console-এ siamhasan420.github.io domain add করুন (Authentication → Settings → Authorized domains)');
+        }
+        if (e && e.code && String(e.code).indexOf('auth/popup') === 0) {
+          return toast('Google popup বন্ধ/ব্লক হয়েছে — Brave Shields বন্ধ করে আবার চাপুন');
+        }
+        toast('Firebase login হয়নি — Client ID পদ্ধতি দিয়ে চেষ্টা করছি');
+      }
+    }
+    // 2) Fallback: আগের Client ID (OAuth token) পদ্ধতি
     if (!hasGoogleClientId()) {
       const details = $('googleSetupDetails');
       if (details) { details.open = true; details.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -948,6 +980,10 @@
     }
   }
   async function uploadBackupToDrive() {
+    if ((!driveAccessToken || Date.now() > driveTokenExpiry) && window.__amarDriveToken && window.__amarDriveToken.access_token && Date.now() < (window.__amarDriveToken.expires_at || 0)) {
+      driveAccessToken = window.__amarDriveToken.access_token;
+      driveTokenExpiry = window.__amarDriveToken.expires_at || (Date.now() + 55 * 60 * 1000);
+    }
     if (!driveAccessToken || Date.now() > driveTokenExpiry || !navigator.onLine) return false;
     try {
       const headers = { Authorization: 'Bearer ' + driveAccessToken };

@@ -1,15 +1,19 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 21
+Update Serial: 22
 Date: 2026-12-14
-Cache version: amar-hisheb-cache-v21
+Cache version: amar-hisheb-cache-v22
 
-এই update-এ ঠিক করা হয়েছে (ভালোভাবে যাচাই করে):
-1. Home-এ logo সাজানো: topbar/login/PIN brand mark-এ এখন পুরো আসল logo (squircle) edge-to-edge বসে — সাদা ফাঁকা জায়গা নাই, object-fit cover
-2. Icon-এর background সমস্যা ঠিক: icon sheet-এর checkerboard background এখন border থেকে flood-fill করে পুরোপুরি transparent করা হয়েছে (আগের threshold-এ সাদা checker থেকে যাওয়ায় আবছা box দেখাত)। Dark ও light দুই background-এ composite করে যাচাই করা হয়েছে। কোনো icon-এ আর checker/noise box দেখাবে না
-3. "＋ পণ্য যোগ"-এ icon না থাকার কারণ: আগের Customize Shortcut-এ সেভ করা পুরনো emoji icon (＋) ছবির উপরে বসে যাচ্ছিল। Shortcut custom key v2 করা হয়েছে — পুরনো সেভ করা emoji বাতিল, এখন সব quick button-এ আসল icon ছবি দেখাবে
-4. Home থেকে খোলা "সাম্প্রতিক কার্যক্রম" প্যানেল সরানো হয়েছে। ওর জায়গায় সোনালি ↩ arrow icon-সহ Recent বাটন — চাপ দিলে dialog-এ সাম্প্রতিক কার্যক্রমের তালিকা খুলবে, বাটনে সর্বশেষ কার্যক্রমের লেখাও দেখাবে
-5. Theme বদলানো sun/moon pill toggle (demo ছবির মতো): ☀️ বামে, 🌙 knob ডানে (dark) — চাপ দিলে slide হয়ে Light/Dark বদলায়
+এই update-এ যা আছে:
+- Firebase Auth যোগ করা হয়েছে (google-services.json থেকে config: project amar-hisheb-9c78f)
+- নতুন ফাইল firebase-auth.js: Google popup sign-in করে verified profile (email/name/photo/uid) আনে; Drive appdata scope-এর token-ও নেয় যাতে Drive backup এক consent-এই চালু থাকে
+- Login screen-এর Google বাটন এখন প্রথমে Firebase দিয়ে login করে; Firebase fail করলে আগের Client ID (OAuth token) পদ্ধতি fallback হিসেবে চেষ্টা করে
+- Firebase UID কোডে hardcode করা হয়নি — login করলেই Firebase থেকে আসে এবং অ্যাকাউন্টে firebaseUid হিসেবে save হয় (1 Gmail = 1 account, cross-device একই UID)
+- Firebase দিয়ে login হলে Drive auto-backup চালু থাকে: অনলাইন হলেই ওই Gmail-এর Drive-এ backup upload হবে
 
-যাচাই: JS syntax OK, manifest OK, পুরো HTML-এ div open/close 170/170 সমান, embed করা ২২টা ছবিই valid PNG (corner transparent, center opaque)।
+Firebase Console-এ তোমাকে করতে হবে:
+1. Authentication → Sign-in method → Google enable আছে কিনা নিশ্চিত করো
+2. Authentication → Settings → Authorized domains-এ siamhasan420.github.io add করো (এটা ছাড়া popup-এ unauthorized-domain error আসবে)
+3. Project Settings → Your apps → Web (</>) app register করে web appId পেলে firebase-auth.js-এ appId-টা web-এরটা বসাও (এখন android appId দেওয়া আছে, সাধারণত চলবে; web appId হলে বেশি নির্ভুল)
+4. Brave-এ popup block হলে Shields বন্ধ করে চেষ্টা করো
 
-GitHub Pages-এ update করতে: zip extract করে "v21" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন (assets ফোল্ডারসহ), তারপর hard refresh দিন।
+GitHub Pages-এ update করতে: zip extract করে "v22" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন (firebase-auth.js ফাইলটাসহ), তারপর hard refresh দিন।
