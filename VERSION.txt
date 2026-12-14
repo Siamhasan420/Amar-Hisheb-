@@ -1,16 +1,13 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 16
-Date: 2026-12-13
-Cache version: amar-hisheb-cache-v16
+Update Serial: 18
+Date: 2026-12-14
+Cache version: amar-hisheb-cache-v18
 
-Settings পুনর্গঠন — এখন demo-র মতো বাটন মেনু:
-Settings খুললেই উপরে ৬টা সারির মেনু দেখাবে। কোনোটায় চাপ দিলে শুধু সেই অংশ খুলবে, বাকিগুলো বন্ধ থাকবে (আবার চাপ দিলে বন্ধ):
+এই update-এ যা আছে:
+- তোমার ফোল্ডার "Logo And demo's" থেকে পাওয়া আসল ছবিগুলোই ব্যবহার করা হয়েছে (আগের বানানো SVG logo/icon সরিয়ে দেওয়া হয়েছে):
+  1. Exact logo (notebook + calculator + Amar Hisheb squircle): assets/logo.png — splash screen (zoom-out animation), topbar/login/PIN brand mark-এর জন্য উপরের অংশ crop করে assets/logo-mark.png, favicon ও PWA icon হিসেবে
+  2. ১২টা category icon sheet থেকে প্রতিটা icon crop করে (নিচের বাংলা label বাদে, checker background transparent করে) assets/icons/*.png হিসেবে:
+     dashboard (হোম nav), products (পণ্য nav+quick), sales (বিক্রি nav+quick), order (অর্ডার nav+quick), delivery (অর্ডার পেজের শিরোনাম), customer (বাকি জমা quick), supplier (দোকানদার nav), purchase-return (পণ্য পেজের শিরোনাম), cashbook (খরচ পেজের শিরোনাম), expense (খরচ nav+quick), report (রিপোর্ট nav+quick), hisab (welcome-এ ৳-এর জায়গায়)
+  3. Offline/Online: Service Worker v18-এ logo ও সব icon cache-এ থাকবে — online হলে fresh version, offline হলে cache থেকে পুরো app চলবে
 
-1. 👤 Profile — avatar (ছবি বদলানোর অপশনসহ), Owner name, Business name সেট করার ঘর ও সংরক্ষণ বাটন, পণ্য/ক্রেতা/বিক্রি কাউন্ট, সাম্প্রতিক কার্যক্রম প্রিভিউ। আগের Edit profile ডায়ালগও আছে (নাম/ইমেইল/মোবাইল)
-2. 🔒 Account & Security — অ্যাকাউন্টের Gmail ও ফোন নম্বর প্রদর্শন, সিকিউরিটি PIN সেট করা, পাসওয়ার্ড বদলানো
-3. 🕒 Recent — সাম্প্রতিক সব কার্যক্রমের তালিকা (সর্বশেষ ১০টি)
-4. ☁️ Backup — উপরে ব্যাকআপ Gmail প্রদর্শন, শেষ ব্যাকআপের তারিখ ও সময়, "এখনই Drive-এ ব্যাকআপ নিন" বাটন, automatic backup on/off switch, backup timer, Wi-Fi only অপশন, তার নিচে Google সাইন-ইন ও Drive sync চালু করার অংশ। Drive-এ সফল আপলোডের পর শেষ ব্যাকআপের সময় আপডেট হয়
-5. 🎨 Preferences — Theme (Light/Dark) + Customize Shortcut
-6. ⚙️ More — Premium + অতিরিক্ত সেটিংস
-
-GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন), তারপর hard refresh দিন।
+GitHub Pages-এ update করতে: এই zip extract করে সব ফাইল repo-তে upload করুন (replace করুন, assets/icons ফোল্ডারসহ), তারপর hard refresh দিন।

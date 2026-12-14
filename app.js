@@ -385,7 +385,11 @@
     const custom = readJsonPref(QUICK_CUSTOM_KEY, {});
     document.querySelectorAll('.quick').forEach((b) => {
       const c = custom[b.dataset.go];
-      if (c) b.innerHTML = `<span>${esc(c.icon || '＋')}</span>${esc(c.label || '')}`;
+      if (!c) return;
+      const oldImg = b.querySelector('img');
+      const oldSrc = oldImg ? oldImg.getAttribute('src') : '';
+      const iconHtml = c.icon ? `<span>${esc(c.icon)}</span>` : (oldSrc ? `<span><img class="quick-icon-img" src="${esc(oldSrc)}" alt=""></span>` : '<span>＋</span>');
+      b.innerHTML = `${iconHtml}${esc(c.label || b.textContent.trim())}`;
     });
     const quickHidden = readJsonPref(QUICK_HIDDEN_KEY, []);
     document.querySelectorAll('.quick').forEach((b) => {
@@ -1351,6 +1355,8 @@
     if (!navigator.onLine) {
       el.innerHTML = '<span class="net-ico offline" aria-hidden="true">✕</span>';
       el.title = 'অফলাইন';
+      if ($('settingsNetLabel')) $('settingsNetLabel').textContent = 'Offline';
+      if ($('settingsOnlineWrap')) $('settingsOnlineWrap').classList.add('offline');
       return;
     }
     const type = conn && conn.type ? String(conn.type).toLowerCase() : '';
@@ -1364,6 +1370,8 @@
       el.innerHTML = '<span class="net-ico" aria-hidden="true">↑↓</span>';
       el.title = 'অনলাইন';
     }
+    if ($('settingsNetLabel')) $('settingsNetLabel').textContent = 'Online';
+    if ($('settingsOnlineWrap')) $('settingsOnlineWrap').classList.remove('offline');
   }
   function createBackupPayload(reason) {
     const acc = getCurrentAccount();
@@ -1993,6 +2001,19 @@
     toast('Profile সংরক্ষণ করা হয়েছে');
   });
 
+  /* -------- Splash + Bell (v17) -------- */
+  const splashEl = $('splashScreen');
+  if (splashEl) {
+    setTimeout(() => splashEl.classList.add('hide'), 1500);
+    setTimeout(() => { splashEl.style.display = 'none'; }, 2100);
+  }
+  $('topBellBtn')?.addEventListener('click', () => {
+    nav('settingsView');
+    setTimeout(() => {
+      document.querySelector('[data-open-section="recent"]')?.click();
+    }, 80);
+  });
+
   function renderSettingsInputs() {
     refreshProfileCard();
     const menuAcc = getCurrentAccount();
@@ -2001,7 +2022,11 @@
       if ($('accountPhoneDisplay')) $('accountPhoneDisplay').textContent = menuAcc.phone || '—';
       if ($('backupGmailDisplay')) $('backupGmailDisplay').textContent = db.backupConfig.gmail || menuAcc.email || '—';
     }
-    if ($('menuBackupValue')) $('menuBackupValue').textContent = db.backupConfig.lastManualBackupAt || db.backupConfig.lastAutoBackupDate || '';
+    if ($('menuBackupValue')) $('menuBackupValue').textContent = db.backupConfig.lastManualBackupAt || db.backupConfig.lastAutoBackupDate || 'তথ্য ব্যাকআপ ও রিস্টোর করুন';
+    if ($('settingsDateLabel')) $('settingsDateLabel').textContent = $('todayLabel') ? $('todayLabel').textContent : '';
+    if ($('settingsStoreName')) $('settingsStoreName').textContent = menuAcc.businessName || menuAcc.name || 'আমার হিসাব';
+    if ($('settingsNetLabel')) $('settingsNetLabel').textContent = navigator.onLine ? 'Online' : 'Offline';
+    if ($('settingsOnlineWrap')) $('settingsOnlineWrap').classList.toggle('offline', !navigator.onLine);
     if ($('menuThemeValue')) $('menuThemeValue').textContent = document.body.classList.contains('dark-theme') ? 'Dark' : 'Light';
     const acc = getCurrentAccount();
     if (!acc) {
@@ -2054,6 +2079,11 @@
     $('todayProfit').textContent = money(profitToday);
     $('receivable').textContent = money(ledger.totalReceivable);
     $('pendingOrders').textContent = db.orders.filter((o) => o.status === 'অপেক্ষমাণ').length.toLocaleString('bn-BD');
+    if ($('bellBadge')) {
+      const pendingCount = db.orders.filter((o) => o.status === 'অপেক্ষমাণ').length;
+      $('bellBadge').style.display = pendingCount > 0 ? 'grid' : 'none';
+      $('bellBadge').textContent = pendingCount.toLocaleString('bn-BD');
+    }
 
     const qProd = ($('productSearch')?.value || '').trim().toLowerCase();
     const onlyLow = Boolean($('lowStockOnly')?.checked);

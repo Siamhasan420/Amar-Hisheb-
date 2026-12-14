@@ -1,11 +1,24 @@
-const CACHE = 'amar-hisheb-cache-v16';
+const CACHE = 'amar-hisheb-cache-v18';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
   './manifest.webmanifest',
-  './assets/icon.svg'
+  './assets/logo.png',
+  './assets/logo-mark.png',
+  './assets/icons/dashboard.png',
+  './assets/icons/products.png',
+  './assets/icons/sales.png',
+  './assets/icons/order.png',
+  './assets/icons/delivery.png',
+  './assets/icons/customer.png',
+  './assets/icons/supplier.png',
+  './assets/icons/purchase-return.png',
+  './assets/icons/cashbook.png',
+  './assets/icons/expense.png',
+  './assets/icons/report.png',
+  './assets/icons/hisab.png'
 ];
 
 self.addEventListener('install', (e) => {
@@ -27,6 +40,23 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (url.origin !== self.location.origin) return;
 
+  // Page navigation: online হলে fresh, offline হলে cached app
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request)
+        .then((res) => {
+          if (res && res.status === 200) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put('./index.html', copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match('./index.html').then((m) => m || caches.match('./')))
+    );
+    return;
+  }
+
+  // Static assets (CSS/JS/logo/icons): cache-first, offline-এও কাজ করবে
   e.respondWith(
     caches.match(e.request).then((cached) => {
       if (cached) return cached;

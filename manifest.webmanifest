@@ -10,10 +10,16 @@
   "theme_color": "#4c1d95",
   "icons": [
     {
-      "src": "assets/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "src": "assets/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/logo-mark.png",
+      "sizes": "512x322",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

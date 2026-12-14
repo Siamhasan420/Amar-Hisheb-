@@ -7,14 +7,17 @@
   <meta name="description" content="Amar Hisheb - bebsha o hisheb bebosthapona">
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/logo.png" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <title>আমার হিসেব</title>
 </head>
 <body>
+  <div id="splashScreen" aria-hidden="true">
+    <img src="assets/logo.png" alt="আমার হিসাব" class="splash-logo">
+  </div>
   <div id="pinLockScreen" class="lock-overlay" style="display:none">
     <div class="lock-card">
-      <div class="brand-mark lg">অ</div>
+      <div class="brand-mark lg"><img src="assets/logo-mark.png" alt="আমার হিসাব লোগো" class="brand-logo-img"></div>
       <h2 id="pinTitle">সিকিউরিটি পিন দিন</h2>
       <p id="pinSubtitle" class="muted">অ্যাপে প্রবেশ করতে ৪ সংখ্যার গোপন পিন লিখুন</p>
       <div id="pinDots" class="pin-dots">
@@ -44,7 +47,7 @@
   <div id="authScreen" class="auth-overlay" style="display:none">
     <button type="button" class="auth-theme-btn" id="authThemeToggle" title="Light / Dark থিম বদলান" aria-label="থিম বদলান">🌙</button>
     <div class="auth-card">
-      <div class="brand-mark lg">অ</div>
+      <div class="brand-mark lg"><img src="assets/logo-mark.png" alt="আমার হিসাব লোগো" class="brand-logo-img"></div>
       <p class="eyebrow">আমার হিসেব অ্যাকাউন্ট</p>
       <h1 id="authHeading">অ্যাকাউন্টে লগইন করুন</h1>
       <div class="tab-switch">
@@ -103,7 +106,7 @@
 
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark">অ</div>
+      <div class="brand-mark"><img src="assets/logo-mark.png" alt="আমার হিসাব লোগো" class="brand-logo-img"></div>
       <div>
         <strong>আমার হিসেব</strong>
         <small id="accountBadge">ব্যবসা পরিচালনা</small>
@@ -112,6 +115,7 @@
     <div class="top-actions">
       <span id="netState" class="pill net-pill" title="নেটওয়ার্ক">—</span>
       <button type="button" class="tiny-btn gold" id="previewLoginBtn" style="display:none">লগইন</button>
+      <button type="button" class="icon-btn bell-btn" id="topBellBtn" title="সাম্প্রতিক কার্যক্রম" aria-label="সাম্প্রতিক কার্যক্রম">🔔<span class="bell-badge" id="bellBadge" style="display:none">০</span></button>
       <button type="button" class="icon-btn lock-btn" id="lockNowBtn" title="পিন লক" aria-label="পিন লক">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2.5" fill="currentColor" stroke="none"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/><circle cx="12" cy="16" r="1.6" fill="#fff" stroke="none"/></svg>
       </button>
@@ -133,7 +137,7 @@
           <h1>আজকের হিসেব</h1>
           <p class="muted" id="todayLabel"></p>
         </div>
-        <div class="leaf">৳</div>
+        <div class="leaf"><img class="leaf-img" src="assets/icons/hisab.png" alt=""></div>
       </div>
 
       <div class="home-search">
@@ -152,12 +156,12 @@
 
       <div class="section-head"><h2>দ্রুত কাজ</h2><button type="button" class="link-btn open-shortcut-customize">Customize Shortcut</button></div>
       <div class="quick-grid">
-        <button type="button" class="quick" data-go="productsView"><span>＋</span>পণ্য যোগ</button>
-        <button type="button" class="quick" data-go="salesView"><span>৳</span>বিক্রি / কার্ট</button>
-        <button type="button" class="quick" data-go="ordersView"><span>▤</span>অর্ডার</button>
-        <button type="button" class="quick" data-go="customersView"><span>💳</span>বাকি জমা</button>
-        <button type="button" class="quick" data-go="expensesView"><span>🧾</span>খরচ যোগ</button>
-        <button type="button" class="quick" data-go="reportsView"><span>▥</span>রিপোর্ট</button>
+        <button type="button" class="quick" data-go="productsView"><span><img class="quick-icon-img" src="assets/icons/products.png" alt=""></span>পণ্য যোগ</button>
+        <button type="button" class="quick" data-go="salesView"><span><img class="quick-icon-img" src="assets/icons/sales.png" alt=""></span>বিক্রি / কার্ট</button>
+        <button type="button" class="quick" data-go="ordersView"><span><img class="quick-icon-img" src="assets/icons/order.png" alt=""></span>অর্ডার</button>
+        <button type="button" class="quick" data-go="customersView"><span><img class="quick-icon-img" src="assets/icons/customer.png" alt=""></span>বাকি জমা</button>
+        <button type="button" class="quick" data-go="expensesView"><span><img class="quick-icon-img" src="assets/icons/expense.png" alt=""></span>খরচ যোগ</button>
+        <button type="button" class="quick" data-go="reportsView"><span><img class="quick-icon-img" src="assets/icons/report.png" alt=""></span>রিপোর্ট</button>
       </div>
       <div class="action-row" style="margin-top:14px">
         <button type="button" class="secondary open-shortcut-customize" id="shortcutCustomizeBtn">Customize Shortcut</button>
@@ -171,7 +175,7 @@
     </section>
 
     <section class="view" id="productsView">
-      <div class="page-title"><div><p class="eyebrow">ইনভেন্টরি</p><h1>পণ্য ব্যবস্থাপনা</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">ইনভেন্টরি</p><h1>পণ্য ব্যবস্থাপনা</h1></div><img class="page-title-icon" src="assets/icons/purchase-return.png" alt=""></div>
       <div class="panel">
         <div class="form-grid">
           <label>পণ্যের নাম *<input id="pName" placeholder="যেমন: বিস্কুট"></label>
@@ -289,7 +293,7 @@
     </section>
 
     <section class="view" id="ordersView">
-      <div class="page-title"><div><p class="eyebrow">অর্ডার ব্যবস্থাপনা</p><h1>অর্ডার ব্যবস্থাপনা</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">অর্ডার ব্যবস্থাপনা</p><h1>অর্ডার ব্যবস্থাপনা</h1></div><img class="page-title-icon" src="assets/icons/delivery.png" alt=""></div>
       <div class="panel">
         <div class="form-grid">
           <label>দোকানদার / ক্রেতা<select id="orderCustomer"></select></label>
@@ -329,7 +333,7 @@
     </section>
 
     <section class="view" id="expensesView">
-      <div class="page-title"><div><p class="eyebrow">ব্যয় নিয়ন্ত্রণ</p><h1>খরচ যোগ ও তালিকা</h1></div></div>
+      <div class="page-title"><div><p class="eyebrow">ব্যয় নিয়ন্ত্রণ</p><h1>খরচ যোগ ও তালিকা</h1></div><img class="page-title-icon" src="assets/icons/cashbook.png" alt=""></div>
       <div class="panel">
         <label>খরচের ধরন<select id="expenseType">
           <option value="ব্যবসার খরচ">ব্যবসার খরচ</option>
@@ -371,13 +375,19 @@
 
     <section class="view" id="settingsView">
       <div class="page-title"><div><p class="eyebrow">নিরাপত্তা ও ব্যাকআপ</p><h1>সেটিংস</h1></div></div>
+      <div class="settings-meta">
+        <span class="settings-meta-item">📅 <span id="settingsDateLabel"></span></span>
+        <span class="settings-meta-sep"></span>
+        <span class="settings-meta-item">🏪 <span id="settingsStoreName"></span></span>
+        <span class="settings-online" id="settingsOnlineWrap"><i></i><span id="settingsNetLabel">Online</span></span>
+      </div>
       <div class="set-menu-card" id="settingsMenuCard">
-        <button type="button" class="set-menu-row" data-open-section="profile"><span class="set-menu-ico" style="background:#ede9fe">👤</span><span class="set-menu-label">Profile</span><span class="set-menu-value" id="menuProfileValue"></span><span class="set-menu-chev">›</span></button>
-        <button type="button" class="set-menu-row" data-open-section="security"><span class="set-menu-ico" style="background:#fee2e2">🔒</span><span class="set-menu-label">Account &amp; Security</span><span class="set-menu-value"></span><span class="set-menu-chev">›</span></button>
-        <button type="button" class="set-menu-row" data-open-section="recent"><span class="set-menu-ico" style="background:#dbeafe">🕒</span><span class="set-menu-label">Recent</span><span class="set-menu-value"></span><span class="set-menu-chev">›</span></button>
-        <button type="button" class="set-menu-row" data-open-section="backup"><span class="set-menu-ico" style="background:#d1fae5">☁️</span><span class="set-menu-label">Backup</span><span class="set-menu-value" id="menuBackupValue"></span><span class="set-menu-chev">›</span></button>
-        <button type="button" class="set-menu-row" data-open-section="preferences"><span class="set-menu-ico" style="background:#fef3c7">🎨</span><span class="set-menu-label">Preferences</span><span class="set-menu-value" id="menuThemeValue">Light</span><span class="set-menu-chev">›</span></button>
-        <button type="button" class="set-menu-row" data-open-section="more"><span class="set-menu-ico" style="background:#f3e8ff">⚙️</span><span class="set-menu-label">More</span><span class="set-menu-value"></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="profile"><span class="set-menu-ico" style="background:#ede9fe">👤</span><span class="set-menu-texts"><span class="set-menu-label">Profile</span><small class="set-menu-sub" id="menuProfileValue"></small></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="security"><span class="set-menu-ico" style="background:#fee2e2">🔒</span><span class="set-menu-texts"><span class="set-menu-label">Account &amp; Security</span><small class="set-menu-sub">আপনার অ্যাকাউন্ট নিরাপত্তা সেটিংস</small></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="recent"><span class="set-menu-ico" style="background:#dbeafe">🕒</span><span class="set-menu-texts"><span class="set-menu-label">Recent</span><small class="set-menu-sub">সাম্প্রতিক কার্যক্রম দেখুন</small></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="backup"><span class="set-menu-ico" style="background:#d1fae5">☁️</span><span class="set-menu-texts"><span class="set-menu-label">Backup</span><small class="set-menu-sub" id="menuBackupValue">তথ্য ব্যাকআপ ও রিস্টোর করুন</small></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="preferences"><span class="set-menu-ico" style="background:#fef3c7">🎨</span><span class="set-menu-texts"><span class="set-menu-label">Preferences</span><small class="set-menu-sub">অ্যাপের পছন্দসই সেটিংস · <span id="menuThemeValue">Light</span></small></span><span class="set-menu-chev">›</span></button>
+        <button type="button" class="set-menu-row" data-open-section="more"><span class="set-menu-ico" style="background:#f3e8ff">⚙️</span><span class="set-menu-texts"><span class="set-menu-label">More</span><small class="set-menu-sub">অতিরিক্ত অপশনসমূহ</small></span><span class="set-menu-chev">›</span></button>
       </div>
       <div class="panel settings-collapsible-panel" id="panelTheme">
         <h2>🎨 থিম</h2>
@@ -531,13 +541,13 @@
   </main>
 
   <nav class="bottom-nav">
-    <button type="button" class="nav-item active" data-view="dashboardView"><span>⌂</span><small>হোম</small></button>
-    <button type="button" class="nav-item" data-view="productsView"><span>▦</span><small>পণ্য</small></button>
-    <button type="button" class="nav-item" data-view="salesView"><span>৳</span><small>বিক্রি</small></button>
-    <button type="button" class="nav-item" data-view="ordersView"><span>▤</span><small>অর্ডার</small></button>
-    <button type="button" class="nav-item" data-view="customersView"><span>♙</span><small>দোকানদার</small></button>
-    <button type="button" class="nav-item" data-view="expensesView"><span>🧾</span><small>খরচ</small></button>
-    <button type="button" class="nav-item" data-view="reportsView"><span>▥</span><small>রিপোর্ট</small></button>
+    <button type="button" class="nav-item active" data-view="dashboardView"><span><img class="nav-icon-img" src="assets/icons/dashboard.png" alt=""></span><small>হোম</small></button>
+    <button type="button" class="nav-item" data-view="productsView"><span><img class="nav-icon-img" src="assets/icons/products.png" alt=""></span><small>পণ্য</small></button>
+    <button type="button" class="nav-item" data-view="salesView"><span><img class="nav-icon-img" src="assets/icons/sales.png" alt=""></span><small>বিক্রি</small></button>
+    <button type="button" class="nav-item" data-view="ordersView"><span><img class="nav-icon-img" src="assets/icons/order.png" alt=""></span><small>অর্ডার</small></button>
+    <button type="button" class="nav-item" data-view="customersView"><span><img class="nav-icon-img" src="assets/icons/supplier.png" alt=""></span><small>দোকানদার</small></button>
+    <button type="button" class="nav-item" data-view="expensesView"><span><img class="nav-icon-img" src="assets/icons/expense.png" alt=""></span><small>খরচ</small></button>
+    <button type="button" class="nav-item" data-view="reportsView"><span><img class="nav-icon-img" src="assets/icons/report.png" alt=""></span><small>রিপোর্ট</small></button>
   </nav>
 
   <dialog id="dueDialog">
