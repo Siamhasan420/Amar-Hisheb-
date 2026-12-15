@@ -1,15 +1,16 @@
 আমার হিসেব — Amar Hisheb Premium v4
-Update Serial: 23
-Date: 2026-12-14
-Cache version: amar-hisheb-cache-v23
+Update Serial: 24
+Date: 2026-12-15
+Cache version: amar-hisheb-cache-v24
 
 এই update-এ যা আছে:
-- Firebase Web app config বসানো হয়েছে (web appId 1:...:web:..., web API key) — android appId/key বাতিল
-- ১৪টা 404 asset-এর সমাধান: Service Worker-এ শুধু আসল ৬টা ফাইল cache করা হয় (assets/* রেফারেন্স বাদ); manifest icons-এ এখন embed করা ছোট PNG (data URI) — GitHub-এ assets ফোল্ডার না থাকলেও PWA icon দেখাবে, কোনো 404 হবে না
-- বাকি সব (embedded logo/icons, Recent button, sun/moon theme pill, Firebase Google login + Drive backup) আগের মতোই আছে
 
-Firebase Console-এ দুটো কাজ বাকি আছে (আপডেট/upload-এর আগে করুন):
-1. Authentication → Sign-in method → Google → Enable
-2. Authentication → Settings → Authorized domains → siamhasan420.github.io add
+1. Settings-এর বড় theme panel (pill toggle + "থিম নির্বাচন করুন" select) সরানো হয়েছে। Dark/Light বাটন এখন টপবারে bell/lock-এর পাশে ছোট icon বাটন — 42x42, glow সহ, 0.45s cubic-bezier transition দিয়ে খুবsmooth করে বদলায়। স্ক্রিনশটের green mark-এর জায়গায়ই বসানো
 
-GitHub Pages-এ update করতে: zip extract করে "v23" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন, তারপর hard refresh দিন।
+2. পণ্য পেজ: বড় "পণ্য যোগ" ফর্ম এখন ডিফল্টভাবে লুকোনো। উপরে আছে পূর্ণ-প্রস্থের বাটন — বামে ＋ icon, পাশে "পণ্য যোগ করুন" লেখা। চাপ দিলে ফর্ম খুলবে (আবার চাপলে বন্ধ), পণ্য সেভ করলে ফর্ম নিজে বন্ধ হয়ে যাবে। এখন পণ্যের তালিকা প্রথমে দেখা যায়: প্রতিটি কার্ডে নাম, বড় দাম, স্টক পরিমাণ, ক্রয়মূল্য (ও পাইকারি দাম থাকলে) — আর ওপরে মোট পণ্য সংখ্যা
+
+3. Google login error fix: "Unable to process request due to missing initial state" (firebaseapp.com/__/auth/handler) এড়াতে এখন প্রথমে Google Identity Services (OAuth token) পদ্ধতি চলে — সেটি accounts.google.com popup ব্যবহার করে, firebase handler-এ যায় না, verified email + Drive token একসাথে পাওয়া যায়। Firebase popup শুধু fallback হিসেবে থাকল। Google ID token-এর sub-ও profile.uid হিসেবে সেভ হয়
+
+যাচাই: JS/Firebase module syntax OK, manifest OK, div balance 169/169, duplicate ID নেই, embedded ছবি valid।
+
+GitHub Pages-এ update করতে: zip extract করে "v24" ফোল্ডারের ভিতরের সব ফাইল repo-তে upload করুন, তারপর hard refresh দিন।

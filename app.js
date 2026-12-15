@@ -779,10 +779,17 @@
           if (profile.email_verified === false) {
             return toast('এই Google ইমেইলটি verified নয় — অন্য অ্যাকাউন্ট দিয়ে চেষ্টা করুন');
           }
+          if (resp.id_token) {
+            try {
+              const claims = decodeJwtPayload(resp.id_token);
+              if (claims.sub) profile.uid = claims.sub;
+            } catch { /* ignore */ }
+          }
           try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
           loginWithGoogleProfile(profile);
           updateDriveSyncStatus();
           scheduleDriveSync();
+          toast('Google লগইন সফল হয়েছে — স্বাগতম, ' + (profile.name || profile.email));
         } catch (e) {
           console.error(e);
           toast('Google তথ্য পাওয়া যায়নি — আবার চেষ্টা করুন');
@@ -822,53 +829,51 @@
   }
 
   $('googleLoginBtn')?.addEventListener('click', async () => {
-    // 1) Firebase Auth (Google popup) — configured হলে প্রথমে এটা
-    let fbFn = null;
-    for (let i = 0; i < 30; i++) {
-      if (typeof window.signInWithGoogleFirebase === 'function') { fbFn = window.signInWithGoogleFirebase; break; }
-      await new Promise((r) => setTimeout(r, 100));
-    }
-    if (fbFn) {
-      try {
-        const profile = await fbFn();
-        if (profile && profile.email) {
-          if (window.__amarDriveToken && window.__amarDriveToken.access_token) {
-            driveAccessToken = window.__amarDriveToken.access_token;
-            driveTokenExpiry = window.__amarDriveToken.expires_at || (Date.now() + 55 * 60 * 1000);
-            try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
-          }
-          loginWithGoogleProfile(profile);
-          scheduleDriveSync();
-          return;
-        }
-      } catch (e) {
-        console.error('Firebase Google sign-in failed', e);
-        if (e && e.code === 'auth/unauthorized-domain') {
-          return toast('Firebase Console-এ siamhasan420.github.io domain add করুন (Authentication → Settings → Authorized domains)');
-        }
-        if (e && e.code && String(e.code).indexOf('auth/popup') === 0) {
-          return toast('Google popup বন্ধ/ব্লক হয়েছে — Brave Shields বন্ধ করে আবার চাপুন');
-        }
-        toast('Firebase login হয়নি — Client ID পদ্ধতি দিয়ে চেষ্টা করছি');
-      }
-    }
-    // 2) Fallback: আগের Client ID (OAuth token) পদ্ধতি
+    // 1) Google Identity Services (OAuth token) — firebaseapp.com handler-এ যায় না
     if (!hasGoogleClientId()) {
       const details = $('googleSetupDetails');
       if (details) { details.open = true; details.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-      toast('প্রথমে নিচের ধাপে আপনার Google Client ID দিন');
+      toast('প্রথমে Google Client ID দিন (নিচের Advanced ধাপে)');
       return;
     }
     await loadGSI();
     const client = ensureGoogleLoginTokenClient();
     if (!client) {
-      return toast('Google লোড হচ্ছে না — Brave দিয়ে দেখলে Shields বন্ধ করে আবার চাপুন');
+      return toast('Google লোড হচ্ছে না — Brave দিলে Shields বন্ধ করে আবার চাপুন');
     }
     try {
       client.requestAccessToken({ prompt: 'select_account consent' });
+      return; // callback-এ লগইন হবে
     } catch (e) {
       console.error(e);
-      toast('Google সাইন-ইন খুলতে ব্যর্থ হয়েছে — popup block হয়েছে কিনা দেখুন');
+      toast('Google popup খুলতে ব্যর্থ — আবার চেষ্টা করুন');
+    }
+
+    // 2) Fallback: Firebase (_popup_) — শুধু ওপরটার কিছু গড়মিল হলেই
+    let fbFn = null;
+    for (let i = 0; i < 20; i++) {
+      if (typeof window.signInWithGoogleFirebase === 'function') { fbFn = window.signInWithGoogleFirebase; break; }
+      await new Promise((r) => setTimeout(r, 100));
+    }
+    if (!fbFn) return toast('Google login চালু করা যায়নি — Client ID চেক করুন');
+    try {
+      const profile = await fbFn();
+      if (profile && profile.email) {
+        if (window.__amarDriveToken && window.__amarDriveToken.access_token) {
+          driveAccessToken = window.__amarDriveToken.access_token;
+          driveTokenExpiry = window.__amarDriveToken.expires_at || (Date.now() + 55 * 60 * 1000);
+          try { localStorage.setItem(DRIVE_SYNC_KEY, '1'); } catch { /* ignore */ }
+        }
+        loginWithGoogleProfile(profile);
+        scheduleDriveSync();
+      }
+    } catch (e) {
+      console.error('Firebase Google sign-in failed', e);
+      if (e && e.code === 'auth/unauthorized-domain') {
+        toast('Firebase Console-এ siamhasan420.github.io domain add করুন');
+      } else {
+        toast('Google লগইন ব্যর্থ — আবার চেষ্টা করুন');
+      }
     }
   });
 
@@ -2056,6 +2061,19 @@
   $('themeToggleBtn')?.addEventListener('click', () => {
     applyTheme(document.body.classList.contains('dark-theme') ? 'light' : 'dark');
   });
+  $('toggleProductFormBtn')?.addEventListener('click', () => {
+    const panel = $('productFormPanel');
+    const btn = $('toggleProductFormBtn');
+    if (!panel || !btn) return;
+    const opening = panel.style.display === 'none';
+    panel.style.display = opening ? 'block' : 'none';
+    btn.setAttribute('aria-expanded', opening ? 'true' : 'false');
+    const plus = btn.querySelector('.product-add-plus');
+    const label = btn.querySelector('.product-add-label');
+    if (plus) plus.textContent = opening ? '✕' : '＋';
+    if (label) label.textContent = opening ? 'ফর্ম বন্ধ করুন' : 'পণ্য যোগ করুন';
+    if (opening) setTimeout(() => { const el = $('pName'); if (el) el.focus(); }, 60);
+  });
   $('homeRecentBtn')?.addEventListener('click', () => {
     const listEl = $('recentDialogList');
     if (listEl) {
@@ -2155,15 +2173,21 @@
       const isLow = Number(p.stock) <= limit;
       const lowBadge = isLow ? ` <span class="tag bad">কম স্টক (সীমা ${qtyFmt(limit)})</span>` : '';
       const imgHtml = (showImages && p.image) ? `<img src="${esc(p.image)}" alt="${esc(p.name)}" style="max-width:100%;height:auto;border-radius:12px;margin-bottom:8px;" />` : '';
+      const unit = p.unit ? ` ${esc(p.unit)}` : '';
       return `
-        <div class="item ${isLow ? 'low-stock' : ''}">
+        <div class="item product-card ${isLow ? 'low-stock' : ''}">
           ${imgHtml}
           <div class="item-top">
             <div>
               <strong>${esc(p.name)}</strong>${lowBadge}
-              <small>${esc(p.sku || 'কোড নেই')} · ক্রয় ${money(p.cost)} · খুচরা ${money(p.price)}${ws}</small>
+              <small>${esc(p.sku || 'কোড নেই')}</small>
             </div>
-            <span class="amount">স্টক ${qtyFmt(p.stock)} ${esc(p.unit || '')}</span>
+            <span class="product-price">${money(p.price)}</span>
+          </div>
+          <div class="product-meta">
+            <span>🔢 স্টক: <b>${qtyFmt(p.stock)}${unit}</b></span>
+            <span>💰 ক্রয়: <b>${money(p.cost)}</b></span>
+            ${Number(p.wholesalePrice) > 0 ? `<span>🏷️ পাইকারি: <b>${money(p.wholesalePrice)}</b></span>` : ''}
           </div>
           <div class="action-row">
             <button type="button" class="tiny-btn" data-action="edit-stock" data-id="${esc(p.id)}">স্টক সমন্বয়</button>
@@ -2339,6 +2363,16 @@
     if ($('pImageFile')) $('pImageFile').value = '';
     $('pLowLimit').value = 5;
     save();
+    const formPanel = $('productFormPanel');
+    if (formPanel) formPanel.style.display = 'none';
+    const addBtn = $('toggleProductFormBtn');
+    if (addBtn) {
+      addBtn.setAttribute('aria-expanded', 'false');
+      const plus = addBtn.querySelector('.product-add-plus');
+      const label = addBtn.querySelector('.product-add-label');
+      if (plus) plus.textContent = '＋';
+      if (label) label.textContent = 'পণ্য যোগ করুন';
+    }
     toast('পণ্য যোগ হয়েছে');
   });
 

@@ -888,30 +888,58 @@ body.dark-theme .set-menu-label { color: #ede9fe; }
 body.dark-theme .recent-home-texts strong { color: #ede9fe; }
 .recent-home-texts small { color: #6b7280; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 body.dark-theme .recent-home-texts small { color: #a78bfa; }
-.theme-pill-toggle {
-  position: relative; display: flex; align-items: center;
-  width: 224px; max-width: 100%; height: 56px; border-radius: 999px;
-  background: #17102e; border: 2px solid #312e81;
-  cursor: pointer; font: inherit; margin: 4px 0 2px; padding: 0;
-  box-shadow: 0 10px 24px rgba(0,0,0,.25);
-  transition: background .25s ease, border-color .25s ease;
+/* Compact theme toggle in topbar — smooth */
+.theme-top-btn {
+  display: grid; place-items: center; width: 42px; height: 42px; padding: 0;
+  border-radius: 13px; color: #fde68a;
+  background: linear-gradient(135deg, #2a1a4a, #17102e);
+  border: 1px solid #4c1d95;
+  box-shadow: 0 0 12px rgba(96,165,250,.25), inset 0 0 0 1px rgba(255,255,255,.06);
+  transition: background .45s cubic-bezier(.2,.8,.2,1), border-color .45s,
+              box-shadow .45s, transform .25s ease;
 }
-.theme-pill-toggle:not(.dark-on) { background: linear-gradient(90deg, #fef3c7, #ffedd5); border-color: #f59e0b; }
-.theme-pill-sun { position: absolute; left: 15px; font-size: 21px; line-height: 1; }
-.theme-pill-knob {
-  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
-  width: 44px; height: 44px; border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #3b4a8f, #1e2a5a);
-  display: grid; place-items: center; font-size: 21px;
-  box-shadow: 0 0 14px rgba(96,165,250,.55), inset 0 0 0 2px rgba(255,255,255,.18);
-  transition: right .25s ease, left .25s ease, background .25s ease;
+.theme-top-btn #themeKnob {
+  display: block; font-size: 19px; line-height: 1;
+  transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .45s ease;
+  transform: rotate(0deg) scale(1);
+  filter: drop-shadow(0 0 6px rgba(96,165,250,.9));
 }
-.theme-pill-toggle:not(.dark-on) .theme-pill-knob {
-  right: auto; left: 6px;
-  background: radial-gradient(circle at 35% 35%, #fff7ed, #fed7aa);
-  box-shadow: 0 0 14px rgba(245,158,11,.5), inset 0 0 0 2px rgba(255,255,255,.5);
+.theme-top-btn:not(.dark-on) {
+  background: linear-gradient(135deg, #fff7ed, #fde68a);
+  color: #92400e; border-color: #f59e0b;
+  box-shadow: 0 0 12px rgba(245,158,11,.35);
 }
-.theme-pill-label {
-  position: absolute; left: 52px; font-size: 13px; font-weight: 700; color: #fde68a;
+.theme-top-btn:not(.dark-on) #themeKnob {
+  transform: rotate(-25deg) scale(1.05);
+  filter: drop-shadow(0 0 5px rgba(245,158,11,.8));
 }
-.theme-pill-toggle:not(.dark-on) .theme-pill-label { color: #92400e; left: 58px; }
+.theme-top-btn:active { transform: scale(.92); }
+body.no-anim .theme-top-btn, body.no-anim .theme-top-btn #themeKnob { transition: none; }
+
+/* ===== v24: Product Add Bar + Product Cards ===== */
+.product-add-bar {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  background: linear-gradient(90deg, #7c3aed, #4c1d95); color: #ffffff;
+  border: 1px solid #6d28d9; border-radius: 16px;
+  padding: 14px 16px; margin: 4px 0 14px; cursor: pointer;
+  font: inherit; text-align: left;
+  box-shadow: 0 10px 22px rgba(76,29,149,.28);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.product-add-bar:active { transform: scale(.99); }
+.product-add-plus {
+  width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 22px; font-weight: 700;
+  background: rgba(255,255,255,.18); color: #ffffff;
+}
+.product-add-label { font-size: 15px; font-weight: 700; }
+body.dark-theme .product-add-bar { background: linear-gradient(90deg, #6d28d9, #4c1d95); }
+.product-card .product-price { font-size: 19px; font-weight: 800; color: #7c3aed; white-space: nowrap; }
+body.dark-theme .product-card .product-price { color: #a78bfa; }
+.product-meta {
+  display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px;
+  font-size: 12px; color: #6b7280;
+}
+body.dark-theme .product-meta { color: #a78bfa; }
+.product-meta b { color: #312e81; }
+body.dark-theme .product-meta b { color: #ede9fe; }
